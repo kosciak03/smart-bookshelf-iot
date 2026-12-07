@@ -5,8 +5,8 @@ The ESP32 shelf and the backend communicate only through an MQTT broker
 The device never calls the REST API, and the backend never connects to the
 device directly. Either side can restart without the other.
 
-Reference implementation of the device side: `backend/src/tools/shelf-simulator.ts`
-(`npm run simulator`). Server side: `backend/src/modules/shelf/`.
+Device side: the ESP32 firmware in `firmware/` and, for development without
+hardware, `backend/src/tools/shelf-simulator.ts` (`npm run simulator`). Server side: `backend/src/modules/shelf/`.
 
 ## Topics
 
@@ -95,8 +95,9 @@ After a reboot the device receives it immediately on subscribing.
   prototype, laid out as `WALL | SLOT1 | WALL | … | SLOT5 | WALL`.
 - `effect`:
   - `solid`: constant colour,
-  - `blink`: the firmware toggles the colour on and off, about 2 Hz, using
-    `millis()`, never `delay()`.
+  - `blink`: the firmware shows the colour for 500 ms and switches it off
+    for 500 ms (the same rhythm as the web app), using `millis()`, never
+    `delay()`.
 - Global brightness is a firmware setting, because the PSU budget is limited.
 
 | Slot state | Colour    | Effect | Meaning                                          |

@@ -18,7 +18,7 @@ where a book is or where it should be put back.
 | --- | --- |
 | `backend/` | Node.js + TypeScript REST API (Express, Prisma, PostgreSQL), MQTT bridge to the shelf, Server-Sent Events, ESP32 simulator |
 | `frontend/` | React + TypeScript web app (Vite, Tailwind CSS, TanStack Query) |
-| `firmware/` | ESP32 firmware (PlatformIO) |
+| `firmware/` | ESP32 firmware (PlatformIO): RFID, FSR sensors, LED strip, MQTT; see `firmware/README.md` |
 | `hardware/` | KiCad project of the shelf PCB |
 | `mosquitto/` | MQTT broker configuration |
 | `docs/` | MQTT protocol, Doxygen configuration, AI usage log |
@@ -47,6 +47,9 @@ Without the hardware, the shelf can be simulated:
 docker compose exec backend npm test
 docker compose exec frontend npm test
 ```
+
+Firmware unit tests run on the PC: `pio test -e native` in `firmware/`
+(needs a host C++ compiler; see `firmware/README.md`).
 
 ## License
 

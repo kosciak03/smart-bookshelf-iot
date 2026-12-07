@@ -1,0 +1,10 @@
+{
+  "name": "shelf_core",
+  "version": "1.0.0",
+  "description": "Hardware-independent logic of the smart shelf firmware: FSR debounce, RFID repeat filter, MQTT payloads and LED frames.",
+  "dependencies": {
+    "bblanchon/ArduinoJson": "^7.2.0"
+  },
+  "frameworks": "*",
+  "platforms": "*"
+}
