@@ -6,6 +6,7 @@
 #include <unity.h>
 
 #include "fsr_channel.h"
+#include "network_settings.h"
 #include "rfid_filter.h"
 #include "shelf_protocol.h"
 
@@ -214,6 +215,85 @@ void test_color_at() {
 }
 
 /** @brief Test runner entry point. */
+/** @brief A complete, valid set of settings. */
+static shelf::NetworkSettings validSettings() {
+  shelf::NetworkSettings settings;
+  strcpy(settings.wifiSsid, "Home");
+  strcpy(settings.wifiPassword, "password1");
+  strcpy(settings.mqttHost, "192.168.1.10");
+  strcpy(settings.devicePassword, "smartshelf");
+  return settings;
+}
+
+/** @brief Each field is checked; an open network (empty password) is allowed. */
+void test_validate_settings() {
+  shelf::NetworkSettings settings = validSettings();
+  TEST_ASSERT_EQUAL(shelf::SettingsError::None, shelf::validateSettings(settings));
+  settings.wifiPassword[0] = '\0';
+  TEST_ASSERT_EQUAL(shelf::SettingsError::None, shelf::validateSettings(settings));
+  strcpy(settings.wifiPassword, "short");
+  TEST_ASSERT_EQUAL(shelf::SettingsError::WifiPassword, shelf::validateSettings(settings));
+
+  settings = validSettings();
+  settings.wifiSsid[0] = '\0';
+  TEST_ASSERT_EQUAL(shelf::SettingsError::WifiSsid, shelf::validateSettings(settings));
+
+  settings = validSettings();
+  strcpy(settings.mqttHost, "my-pc.local");
+  TEST_ASSERT_EQUAL(shelf::SettingsError::None, shelf::validateSettings(settings));
+  strcpy(settings.mqttHost, "http://pc");
+  TEST_ASSERT_EQUAL(shelf::SettingsError::MqttHost, shelf::validateSettings(settings));
+  settings.mqttHost[0] = '\0';
+  TEST_ASSERT_EQUAL(shelf::SettingsError::MqttHost, shelf::validateSettings(settings));
+
+  settings = validSettings();
+  settings.mqttPort = 0;
+  TEST_ASSERT_EQUAL(shelf::SettingsError::MqttPort, shelf::validateSettings(settings));
+
+  settings = validSettings();
+  strcpy(settings.devicePassword, "1234567");
+  TEST_ASSERT_EQUAL(shelf::SettingsError::DevicePassword, shelf::validateSettings(settings));
+
+  TEST_ASSERT_TRUE(shelf::isConfigured(validSettings()));
+  TEST_ASSERT_FALSE(shelf::isConfigured(shelf::NetworkSettings{}));
+}
+
+/** @brief Values that do not fit are rejected and leave the buffer unchanged. */
+void test_copy_setting() {
+  char buffer[5] = "abc";
+  TEST_ASSERT_TRUE(shelf::copySetting(buffer, sizeof(buffer), "wxyz"));
+  TEST_ASSERT_EQUAL_STRING("wxyz", buffer);
+  TEST_ASSERT_FALSE(shelf::copySetting(buffer, sizeof(buffer), "toolong"));
+  TEST_ASSERT_EQUAL_STRING("wxyz", buffer);
+  TEST_ASSERT_FALSE(shelf::copySetting(buffer, sizeof(buffer), nullptr));
+}
+
+/** @brief Only plain numbers 1–65535 are ports. */
+void test_parse_port() {
+  uint16_t port = 0;
+  TEST_ASSERT_TRUE(shelf::parsePort("1883", &port));
+  TEST_ASSERT_EQUAL_UINT16(1883, port);
+  TEST_ASSERT_TRUE(shelf::parsePort("65535", &port));
+  TEST_ASSERT_EQUAL_UINT16(65535, port);
+  TEST_ASSERT_FALSE(shelf::parsePort("0", &port));
+  TEST_ASSERT_FALSE(shelf::parsePort("65536", &port));
+  TEST_ASSERT_FALSE(shelf::parsePort("99999", &port));
+  TEST_ASSERT_FALSE(shelf::parsePort("18 83", &port));
+  TEST_ASSERT_FALSE(shelf::parsePort("-1", &port));
+  TEST_ASSERT_FALSE(shelf::parsePort("", &port));
+  TEST_ASSERT_EQUAL_UINT16(65535, port);
+}
+
+/** @brief Markup characters are escaped; an overflow is reported and the output stays terminated. */
+void test_html_escape() {
+  char out[64];
+  TEST_ASSERT_TRUE(shelf::htmlEscape("<a href=\"x\">Tom & Jerry's</a>", out, sizeof(out)));
+  TEST_ASSERT_EQUAL_STRING("&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s&lt;/a&gt;", out);
+  char small[8];
+  TEST_ASSERT_FALSE(shelf::htmlEscape("abc&def", small, sizeof(small)));
+  TEST_ASSERT_EQUAL_STRING("abc", small);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_fsr_first_sample_sets_state);
@@ -230,5 +310,9 @@ int main() {
   RUN_TEST(test_parse_led_frame_rejects_invalid);
   RUN_TEST(test_default_frame);
   RUN_TEST(test_color_at);
+  RUN_TEST(test_validate_settings);
+  RUN_TEST(test_copy_setting);
+  RUN_TEST(test_parse_port);
+  RUN_TEST(test_html_escape);
   return UNITY_END();
 }

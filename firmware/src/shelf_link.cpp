@@ -6,12 +6,6 @@
 
 #include "config.h"
 
-#if __has_include("secrets.h")
-#include "secrets.h"
-#else
-#error "Missing include/secrets.h - copy include/secrets.example.h to include/secrets.h and fill in your Wi-Fi and broker."
-#endif
-
 namespace {
 
 /** @brief MQTT buffer size; an 11-pixel LED frame is about 450 bytes. */
@@ -24,7 +18,8 @@ ConnectedHandler ShelfLink::connectedHandler_ = nullptr;
 
 ShelfLink::ShelfLink() : mqtt_(kMqttBufferSize), retryDelayMs_(config::kReconnectMinMs) {}
 
-void ShelfLink::begin(LedFrameHandler onFrame, ConnectedHandler onConnected) {
+void ShelfLink::begin(const shelf::NetworkSettings& settings, LedFrameHandler onFrame, ConnectedHandler onConnected) {
+  settings_ = settings;
   frameHandler_ = onFrame;
   connectedHandler_ = onConnected;
 
@@ -36,14 +31,16 @@ void ShelfLink::begin(LedFrameHandler onFrame, ConnectedHandler onConnected) {
   shelf::buildTopic(config::kTopicPrefix, config::kShelfNumber, shelf::Topic::Leds, ledsTopic_, sizeof(ledsTopic_));
   shelf::buildStatusPayload(false, nullptr, nullptr, 1, willPayload_, sizeof(willPayload_));
 
+  snprintf(hostname_, sizeof(hostname_), "%s%u", config::kHostnamePrefix, static_cast<unsigned>(config::kShelfNumber));
+
   WiFi.mode(WIFI_STA);
-  WiFi.setHostname(clientId_);
+  WiFi.setHostname(hostname_);
   WiFi.setAutoReconnect(true);
   // Modem sleep delays incoming MQTT messages by up to a few hundred ms.
   WiFi.setSleep(false);
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WiFi.begin(settings_.wifiSsid, settings_.wifiPassword);
 
-  mqtt_.begin(MQTT_HOST, MQTT_PORT, net_);
+  mqtt_.begin(settings_.mqttHost, settings_.mqttPort, net_);
   mqtt_.setKeepAlive(config::kMqttKeepAliveS);
   mqtt_.setCleanSession(true);
   mqtt_.setTimeout(config::kMqttTimeoutMs);
@@ -51,10 +48,23 @@ void ShelfLink::begin(LedFrameHandler onFrame, ConnectedHandler onConnected) {
   mqtt_.setWill(statusTopic_, willPayload_, true, 1);
   mqtt_.onMessageAdvanced(&ShelfLink::onMessage);
 
-  Serial.printf("[net] connecting to Wi-Fi \"%s\" as %s\n", WIFI_SSID, clientId_);
+  started_ = true;
+  Serial.printf("[net] connecting to Wi-Fi \"%s\" as %s\n", settings_.wifiSsid, hostname_);
+}
+
+void ShelfLink::stop() {
+  if (!started_) return;
+  if (mqtt_.connected()) mqtt_.disconnect();
+  WiFi.setAutoReconnect(false);
+  WiFi.disconnect();
+  started_ = false;
+  state_ = State::WifiConnecting;
+  wifiReported_ = false;
+  Serial.println("[net] stopped");
 }
 
 void ShelfLink::tick(uint32_t nowMs) {
+  if (!started_) return;
   if (WiFi.status() != WL_CONNECTED) {
     if (state_ != State::WifiConnecting) {
       Serial.println("[net] Wi-Fi lost");
@@ -67,6 +77,7 @@ void ShelfLink::tick(uint32_t nowMs) {
 
   if (!wifiReported_) {
     wifiReported_ = true;
+    everConnected_ = true;
     Serial.printf("[net] Wi-Fi up, IP %s, RSSI %d dBm\n", WiFi.localIP().toString().c_str(), WiFi.RSSI());
     state_ = State::MqttWaiting;
     nextAttemptMs_ = nowMs;
@@ -100,9 +111,9 @@ void ShelfLink::tick(uint32_t nowMs) {
 }
 
 bool ShelfLink::connectMqtt() {
-  Serial.printf("[mqtt] connecting to %s:%d ...\n", MQTT_HOST, MQTT_PORT);
-  const bool hasUser = strlen(MQTT_USER) > 0;
-  const bool ok = hasUser ? mqtt_.connect(clientId_, MQTT_USER, MQTT_PASSWORD) : mqtt_.connect(clientId_);
+  Serial.printf("[mqtt] connecting to %s:%u ...\n", settings_.mqttHost, static_cast<unsigned>(settings_.mqttPort));
+  const bool hasUser = settings_.mqttUser[0] != '\0';
+  const bool ok = hasUser ? mqtt_.connect(clientId_, settings_.mqttUser, settings_.mqttPassword) : mqtt_.connect(clientId_);
   if (!ok) {
     Serial.printf("[mqtt] connect failed (error %d, return code %d)\n", static_cast<int>(mqtt_.lastError()),
                   static_cast<int>(mqtt_.returnCode()));
@@ -157,6 +168,7 @@ void ShelfLink::scheduleRetry(uint32_t nowMs) {
 }
 
 const char* ShelfLink::stateName() const {
+  if (!started_) return "stopped";
   switch (state_) {
     case State::WifiConnecting:
       return "connecting to Wi-Fi";

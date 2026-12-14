@@ -40,6 +40,15 @@ void LedStrip::startTest() {
   renderTestStep();
 }
 
+void LedStrip::showProgress(unsigned percent, uint32_t rgb) {
+  const size_t lit = (static_cast<size_t>(percent > 100 ? 100 : percent) * config::kLedCount + 50) / 100;
+  testStep_ = -1;
+  strip_.clear();
+  for (size_t i = 0; i < lit; ++i) strip_.setPixelColor(i, rgb);
+  strip_.show();
+  dirty_ = true;  // The frame comes back on the next tick (e.g. after a failed update).
+}
+
 void LedStrip::tick(uint32_t nowMs) {
   if (testStep_ >= 0) {
     const int ledSteps = static_cast<int>(config::kLedCount);

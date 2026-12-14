@@ -37,6 +37,13 @@ class LedStrip {
   void startTest();
 
   /**
+   * @brief Shows a progress bar immediately (used during an OTA update, when `loop()` does not run).
+   * @param percent 0–100.
+   * @param rgb Colour of the lit part.
+   */
+  void showProgress(unsigned percent, uint32_t rgb);
+
+  /**
    * @brief Updates the strip; call from `loop()`.
    * @param nowMs Current `millis()`.
    */

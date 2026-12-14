@@ -1,9 +1,10 @@
 /**
  * @file secrets.example.h
- * @brief Template of the network settings.
+ * @brief Optional factory defaults of the network settings.
  *
- * Copy this file to `secrets.h` in the same folder and fill in your values.
- * `secrets.h` is ignored by git, so passwords never reach the repository.
+ * Normally the settings are entered from a phone in the setup portal and kept
+ * in the ESP32 flash. If you copy this file to `secrets.h` (ignored by git),
+ * its values are used on the first start instead, so no portal is needed.
  */
 #pragma once
 
@@ -16,7 +17,7 @@
 #define MQTT_HOST "192.168.1.10"
 /** @brief Broker port. */
 #define MQTT_PORT 1883
-/** @brief Broker user name; leave empty for the anonymous development broker. */
+/** @brief Broker user name; empty for the anonymous development broker. */
 #define MQTT_USER ""
-/** @brief Broker password; leave empty for the anonymous development broker. */
+/** @brief Broker password; empty for the anonymous development broker. */
 #define MQTT_PASSWORD ""

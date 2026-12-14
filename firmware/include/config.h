@@ -2,8 +2,8 @@
  * @file config.h
  * @brief Pinout and tunable parameters of the shelf firmware.
  *
- * Network credentials are not here: they live in `secrets.h` (not in git),
- * created from `secrets.example.h`.
+ * Network credentials are not here: they are entered in the setup portal and
+ * kept in the flash (optional defaults: `secrets.h`, not in git).
  */
 #pragma once
 
@@ -11,7 +11,7 @@
 #include <stdint.h>
 
 /** @brief Firmware version reported in the `status` message. */
-#define FIRMWARE_VERSION "1.0.0"
+#define FIRMWARE_VERSION "1.1.0"
 
 namespace config {
 
@@ -31,6 +31,23 @@ constexpr uint32_t kStatusIntervalMs = 60000;
 constexpr uint32_t kReconnectMinMs = 1000;
 /** @brief Longest reconnect delay, in ms. */
 constexpr uint32_t kReconnectMaxMs = 30000;
+
+// ------------------------------------------------- Setup portal, OTA ----
+
+/** @brief Device password before one is set in the setup portal (setup access point and OTA). Change it on first setup. */
+constexpr const char* kDefaultDevicePassword = "smartshelf";
+/** @brief Network host name (`smartshelf-<n>.local`), also used for OTA uploads. */
+constexpr const char* kHostnamePrefix = "smartshelf-";
+/** @brief BOOT button of the DevKitC (active low); holding it opens the setup portal. */
+constexpr uint8_t kSetupButtonPin = 0;
+/** @brief How long the BOOT button must be held, in ms. */
+constexpr uint32_t kSetupButtonHoldMs = 3000;
+/** @brief Open the setup portal if Wi-Fi has not connected once within this time after power-up (wrong password?), in ms. */
+constexpr uint32_t kWifiSetupFallbackMs = 60000;
+/** @brief Restart and retry the saved network after this much inactivity in the portal, in ms. */
+constexpr uint32_t kSetupIdleTimeoutMs = 300000;
+/** @brief Colour of the wall LEDs (blinking) while the setup portal is open. */
+constexpr uint32_t kSetupColor = 0x0091EA;
 
 // ---------------------------------------------------------- LED strip ----
 

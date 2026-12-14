@@ -7,6 +7,7 @@
 #include <MQTT.h>
 #include <WiFi.h>
 
+#include "network_settings.h"
 #include "shelf_protocol.h"
 
 /** @brief Called when a valid LED frame arrives. */
@@ -35,10 +36,14 @@ class ShelfLink {
 
   /**
    * @brief Starts Wi-Fi and prepares the MQTT client.
+   * @param settings Wi-Fi and broker settings (copied).
    * @param onFrame Called for every valid `leds` frame.
    * @param onConnected Called after every successful MQTT connect.
    */
-  void begin(LedFrameHandler onFrame, ConnectedHandler onConnected);
+  void begin(const shelf::NetworkSettings& settings, LedFrameHandler onFrame, ConnectedHandler onConnected);
+
+  /** @brief Closes the MQTT session and leaves the Wi-Fi network (before the setup portal opens). */
+  void stop();
 
   /**
    * @brief Advances the state machine and processes incoming messages; call from `loop()`.
@@ -67,6 +72,12 @@ class ShelfLink {
   /** @brief MQTT client id (`shelf-<n>-<MAC suffix>`). */
   const char* clientId() const { return clientId_; }
 
+  /** @brief Network host name (`smartshelf-<n>`), also the mDNS name for OTA. */
+  const char* hostname() const { return hostname_; }
+
+  /** @brief Whether Wi-Fi has connected at least once since @ref begin. */
+  bool everConnected() const { return everConnected_; }
+
  private:
   /** @brief Tries to open the MQTT session (blocks up to the MQTT timeout). */
   bool connectMqtt();
@@ -86,7 +97,11 @@ class ShelfLink {
   uint32_t retryDelayMs_;
   uint32_t lastStatusMs_ = 0;
   bool wifiReported_ = false;
+  bool started_ = false;
+  bool everConnected_ = false;
+  shelf::NetworkSettings settings_;
   char clientId_[32] = {0};
+  char hostname_[32] = {0};
   char statusTopic_[64] = {0};
   char ledsTopic_[64] = {0};
   char willPayload_[24] = {0};
