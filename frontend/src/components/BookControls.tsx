@@ -12,20 +12,20 @@ import { useUpdateBook } from '../hooks/useBooks'
 import { locateSecondsLeft, useNow, useShelf } from '../hooks/useShelf'
 import { useI18n } from '../i18n/core'
 import { ProgressBar } from './BookBadges'
-import { errorMessage } from './Feedback'
+import { InlineError } from './Feedback'
 import { findSlot, LocateButton } from './LocateButton'
 import { RatingStars } from './RatingStars'
+import { ShelfAssignment } from './ShelfAssignment'
 import { slotStateText } from './ShelfStrip'
 
 /**
  * Card with a small uppercase label.
  *
- * @param props.label - Card label.
  * @param props.aside - Optional element on the right of the label.
  */
 function Card({ label, aside, children }: { label: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-label={label} className="space-y-2.5 rounded-[var(--radius-ui)] border border-line bg-surface p-3.5">
+    <section aria-label={label} className="space-y-2.5 rounded-ui border border-line bg-surface p-3.5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[13px] font-medium uppercase tracking-[0.08em] text-muted">{label}</h2>
         {aside}
@@ -35,26 +35,7 @@ function Card({ label, aside, children }: { label: string; aside?: ReactNode; ch
   )
 }
 
-/**
- * Error line of a failed update.
- *
- * @param props.error - Error or `null`.
- */
-function UpdateError({ error }: { error: Error | null }) {
-  const i18n = useI18n()
-  if (!error) return null
-  return (
-    <p className="text-[13px] text-danger" role="alert">
-      {errorMessage(error, i18n)}
-    </p>
-  )
-}
-
-/**
- * Star rating (only for books being read or already read).
- *
- * @param props.book - Book.
- */
+/** Star rating, offered only for books being read or already read. */
 export function RatingCard({ book }: { book: Book }) {
   const { t } = useI18n()
   const update = useUpdateBook(book.id)
@@ -63,7 +44,7 @@ export function RatingCard({ book }: { book: Book }) {
     <Card label={t('controls.rating')}>
       <RatingStars size="md" value={book.rating} disabled={disabled || update.isPending} onChange={(rating) => update.mutate({ rating })} />
       {disabled && <p className="text-[13px] text-muted">{t('controls.rateHint')}</p>}
-      <UpdateError error={update.error} />
+      <InlineError error={update.error} />
     </Card>
   )
 }
@@ -71,8 +52,6 @@ export function RatingCard({ book }: { book: Book }) {
 /**
  * Reading progress: the page the reader has reached, saved on demand. The last
  * page marks the book as read (backend rule).
- *
- * @param props.book - Book.
  */
 export function ProgressCard({ book }: { book: Book }) {
   const { t } = useI18n()
@@ -114,28 +93,24 @@ export function ProgressCard({ book }: { book: Book }) {
           value={page}
           onChange={(event) => setPage(event.target.value)}
           aria-invalid={invalid !== null}
-          className="h-10 w-20 rounded-[var(--radius-ui)] border border-line bg-canvas px-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-danger"
+          className="h-10 w-20 rounded-ui border border-line bg-canvas px-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-danger"
         />
         {book.pageCount !== null && <span className="text-muted">{t('controls.ofTotal', { total: book.pageCount })}</span>}
         <button
           type="submit"
           disabled={update.isPending}
-          className="ml-auto h-10 rounded-[var(--radius-ui)] border border-accent px-4 font-bold text-ink hover:bg-raised disabled:opacity-60"
+          className="ml-auto h-10 rounded-ui border border-accent px-4 font-bold text-ink hover:bg-raised disabled:opacity-60"
         >
           {t('controls.save')}
         </button>
       </form>
       {invalid && <p className="text-[13px] text-danger">{invalid}</p>}
-      <UpdateError error={update.error} />
+      <InlineError error={update.error} />
     </Card>
   )
 }
 
-/**
- * Segmented control of the reading status.
- *
- * @param props.book - Book.
- */
+/** Segmented control of the reading status. */
 export function StatusControl({ book }: { book: Book }) {
   const { t, formatDate } = useI18n()
   const update = useUpdateBook(book.id)
@@ -143,7 +118,7 @@ export function StatusControl({ book }: { book: Book }) {
   const finished = formatDate(book.finishedAt)
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-3 overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface" role="group" aria-label={t('controls.statusGroup')}>
+      <div className="grid grid-cols-3 overflow-hidden rounded-ui border border-line bg-surface" role="group" aria-label={t('controls.statusGroup')}>
         {BOOK_STATUSES.map((status, index) => {
           const active = book.status === status
           return (
@@ -171,15 +146,14 @@ export function StatusControl({ book }: { book: Book }) {
       )}
       {book.status === 'READ' && <p className="text-[13px] text-muted">{t('controls.reread')}</p>}
       {book.status !== 'WANT_TO_READ' && <p className="text-[13px] text-muted">{t('controls.backToWant')}</p>}
-      <UpdateError error={update.error} />
+      <InlineError error={update.error} />
     </div>
   )
 }
 
 /**
- * Smart shelf card: slot, live state, RFID tag and "Find on shelf".
- *
- * @param props.book - Book.
+ * Smart shelf card: slot, live state, RFID tag, "Find on shelf" and the
+ * assignment of the slot and the sticker.
  */
 export function ShelfCard({ book }: { book: Book }) {
   const { t } = useI18n()
@@ -193,7 +167,7 @@ export function ShelfCard({ book }: { book: Book }) {
       label={t('controls.onShelf')}
       aside={
         book.slot && (
-          <span className="rounded-[var(--radius-ui)] bg-accent-soft px-2 py-0.5 text-[13px] font-medium">
+          <span className="rounded-ui bg-accent-soft px-2 py-0.5 text-[13px] font-medium">
             {t('shelf.slotCode', { number: String(book.slot.slotNumber).padStart(2, '0') })}
           </span>
         )
@@ -215,6 +189,7 @@ export function ShelfCard({ book }: { book: Book }) {
           {t('controls.noSlot')} {book.rfidUid ? t('controls.noSlotWithTag') : t('controls.noSlotWithoutTag')}
         </p>
       )}
+      <ShelfAssignment book={book} />
     </Card>
   )
 }

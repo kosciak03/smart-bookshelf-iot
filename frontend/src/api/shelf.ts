@@ -3,7 +3,7 @@
  * Smart shelf endpoints (`/api/shelf`, shelf actions on books). Types mirror
  * the backend (`backend/src/modules/shelf/shelf.service.ts`).
  */
-import type { LocationStatus } from './books'
+import type { Book, LocationStatus } from './books'
 import { apiRequest } from './client'
 
 /** Why a slot's LED is lit. */
@@ -53,42 +53,55 @@ export interface LocatedSlot {
   until: string
 }
 
-/**
- * Fetches the state of shelf 1.
- *
- * @param signal - Abort signal.
- */
+/** Fetches the state of shelf 1. */
 export async function fetchShelf(signal?: AbortSignal): Promise<ShelfState> {
   return (await apiRequest<{ data: ShelfState }>('/shelf', signal ? { signal } : {})).data
 }
 
-/**
- * Blinks the slot of a book.
- *
- * @param bookId - Book id.
- * @returns The lit slot.
- */
+/** Blinks the slot of a book and returns the lit slot. */
 export async function locateBook(bookId: string): Promise<LocatedSlot> {
   return (await apiRequest<{ data: { slot: LocatedSlot } }>(`/books/${bookId}/locate`, { method: 'POST' })).data.slot
 }
 
-/**
- * Blinks a slot (also an empty one).
- *
- * @param slotId - Slot id.
- * @returns The lit slot.
- */
+/** Blinks a slot, empty or not, and returns the lit slot. */
 export async function locateSlot(slotId: string): Promise<LocatedSlot> {
   return (await apiRequest<{ data: { slot: LocatedSlot } }>(`/shelf/slots/${slotId}/locate`, { method: 'POST' })).data.slot
 }
 
-/**
- * Switches a slot's blinking off early.
- *
- * @param slotId - Slot id.
- */
+/** Switches a slot's blinking off early. */
 export async function stopLocateSlot(slotId: string): Promise<void> {
   await apiRequest<void>(`/shelf/slots/${slotId}/locate`, { method: 'DELETE' })
+}
+
+/**
+ * Assigns a book to a shelf slot or removes the assignment.
+ *
+ * @param slotId - Slot id, or `null` to take the book off the shelf plan.
+ * @returns The updated book (409 `SLOT_CONFLICT` when the slot belongs to another book).
+ */
+export async function assignSlot(bookId: string, slotId: string | null): Promise<Book> {
+  return (await apiRequest<{ data: Book }>(`/books/${bookId}/slot`, { method: 'PUT', body: { slotId } })).data
+}
+
+/**
+ * Links an RFID sticker to a book or removes the link.
+ *
+ * @param uid - Tag UID (hex, separators allowed), or `null` to unlink.
+ * @returns The updated book (409 `RFID_CONFLICT` when the tag belongs to another book).
+ */
+export async function assignRfid(bookId: string, uid: string | null): Promise<Book> {
+  return (await apiRequest<{ data: Book }>(`/books/${bookId}/rfid`, { method: 'PUT', body: { uid } })).data
+}
+
+/**
+ * Normalizes a typed tag UID the same way as the backend: strips `:`, `-` and
+ * spaces, upper-cases the rest.
+ *
+ * @returns The UID, or `null` unless it is 4, 7 or 10 bytes of hex.
+ */
+export function normalizeUid(value: string): string | null {
+  const uid = value.replace(/[\s:-]/g, '').toUpperCase()
+  return /^(?:[0-9A-F]{8}|[0-9A-F]{14}|[0-9A-F]{20})$/.test(uid) ? uid : null
 }
 
 /** URL of the Server-Sent Events stream with shelf change notifications. */

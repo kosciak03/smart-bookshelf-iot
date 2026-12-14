@@ -30,7 +30,6 @@ export function Spinner({ label }: { label?: string }) {
  * ISBN was not found); in other languages known error codes are translated.
  *
  * @param error - Error from a query or mutation.
- * @param i18n - Translation helpers.
  */
 export function errorMessage(error: unknown, i18n: Pick<I18n, 't' | 'language'>): string {
   if (error instanceof ApiError) {
@@ -46,14 +45,13 @@ export function errorMessage(error: unknown, i18n: Pick<I18n, 't' | 'language'>)
 /**
  * Error box.
  *
- * @param props.error - Error to describe.
  * @param props.children - Optional actions (e.g. a retry button).
  */
 export function ErrorMessage({ error, children }: { error: unknown; children?: ReactNode }) {
   const i18n = useI18n()
   return (
     <div
-      className="flex items-start gap-3 rounded-[var(--radius-ui)] border border-danger/40 bg-danger-soft p-4 text-[15px] text-ink"
+      className="flex items-start gap-3 rounded-ui border border-danger/40 bg-danger-soft p-4 text-[15px] text-ink"
       role="alert"
     >
       <CircleExclamationPoint className="mt-0.5 h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
@@ -66,14 +64,28 @@ export function ErrorMessage({ error, children }: { error: unknown; children?: R
 }
 
 /**
+ * One-line error under a control (failed mutation), or nothing.
+ *
+ * @param props.error - Error, or `null`/`undefined` when there is none.
+ */
+export function InlineError({ error }: { error: unknown }) {
+  const i18n = useI18n()
+  if (error == null) return null
+  return (
+    <p className="text-[13px] text-danger" role="alert">
+      {errorMessage(error, i18n)}
+    </p>
+  )
+}
+
+/**
  * Placeholder shown when a list has no items.
  *
- * @param props.title - Headline.
  * @param props.children - Explanation and actions.
  */
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[var(--radius-ui)] border border-dashed border-line bg-surface px-6 py-12 text-center">
+    <div className="rounded-ui border border-dashed border-line bg-surface px-6 py-12 text-center">
       <p className="em text-xl">{title}</p>
       {children && <div className="mt-2 text-muted">{children}</div>}
     </div>

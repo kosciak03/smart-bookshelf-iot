@@ -50,7 +50,7 @@ export type QueryParams = Record<string, string | number | readonly string[] | u
 
 /** Options of {@link apiRequest}. */
 export interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   /** JSON request body. */
   body?: unknown
   query?: QueryParams
@@ -60,7 +60,6 @@ export interface RequestOptions {
 /**
  * Serializes query parameters.
  *
- * @param query - Parameters to serialize.
  * @returns Query string with a leading `?`, or an empty string.
  */
 export function toQueryString(query: QueryParams = {}): string {
