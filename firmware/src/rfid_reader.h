@@ -14,9 +14,7 @@
  */
 using RfidTagHandler = void (*)(const char* uidHex);
 
-/**
- * @brief RC522 reader on the VSPI bus.
- */
+/** @brief RC522 reader on the VSPI bus. */
 class RfidReader {
  public:
   /** @brief Creates the reader for the pins of `config.h`. */

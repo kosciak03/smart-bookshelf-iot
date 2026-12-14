@@ -127,7 +127,7 @@ describe('AddBookPage', () => {
     })
     const { router } = renderApp('/books/new')
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'ISBN' }), '0132350882')
+    await userEvent.type(await screen.findByRole('textbox', { name: 'ISBN' }), '0132350882')
     await userEvent.click(screen.getByRole('button', { name: 'Look up' }))
 
     expect(await screen.findByRole('heading', { name: 'Clean Code' })).toBeInTheDocument()
@@ -150,7 +150,7 @@ describe('AddBookPage', () => {
     )
     renderApp('/books/new')
 
-    await userEvent.type(screen.getByRole('textbox', { name: 'ISBN' }), '9788375780635')
+    await userEvent.type(await screen.findByRole('textbox', { name: 'ISBN' }), '9788375780635')
     await userEvent.click(screen.getByRole('button', { name: 'Look up' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Enter the details manually' }))
 

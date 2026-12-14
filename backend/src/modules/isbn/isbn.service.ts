@@ -38,13 +38,10 @@ export interface IsbnLookupServiceOptions {
 
 /** Looks up book metadata by ISBN using several providers. */
 export class IsbnLookupService {
-  /**
-   * @param options - Providers, cache and negative-cache TTL.
-   */
   constructor(private readonly options: IsbnLookupServiceOptions) {}
 
   /**
-   * Returns metadata for an ISBN.
+   * Looks up metadata for an ISBN (cache first, then providers in order).
    *
    * @param isbn - Normalized ISBN-13.
    * @returns Metadata and whether it came from the cache.

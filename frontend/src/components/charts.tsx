@@ -25,7 +25,6 @@ export interface ChartDatum {
 /**
  * Computes "nice" axis ticks from 0 to at least `max`.
  *
- * @param max - Largest value.
  * @returns Ascending integer ticks (at most 5), always starting at 0.
  */
 export function niceTicks(max: number): number[] {
@@ -63,7 +62,7 @@ export function ChartCard({
   const { t } = useI18n()
   const [asTable, setAsTable] = useState(false)
   return (
-    <section className="rounded-[var(--radius-ui)] border border-line bg-surface p-5 ">
+    <section className="rounded-ui border border-line bg-surface p-5 ">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold text-ink">{title}</h2>
@@ -161,7 +160,7 @@ export function ColumnChart({
                   )}
                 </button>
                 {active === index && (
-                  <div className="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-[var(--radius-ui)] bg-accent px-2 py-1 text-[13px] text-on-accent shadow" role="tooltip">
+                  <div className="pointer-events-none absolute bottom-full z-10 mb-1 whitespace-nowrap rounded-ui bg-accent px-2 py-1 text-[13px] text-on-accent shadow" role="tooltip">
                     <div className="font-medium">{datum.fullLabel}</div>
                     <div>
                       {formatValue(datum.value)}

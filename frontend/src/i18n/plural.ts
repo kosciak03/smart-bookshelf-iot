@@ -11,11 +11,7 @@ export interface PluralMessage {
   other: string
 }
 
-/**
- * Marks a message as plural (keeps the object shape in the message type).
- *
- * @param forms - Plural forms.
- */
+/** Marks a message as plural (keeps the object shape in the message type). */
 export function plural(forms: PluralMessage): PluralMessage {
   return forms
 }

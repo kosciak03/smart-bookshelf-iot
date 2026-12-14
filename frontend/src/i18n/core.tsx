@@ -23,9 +23,6 @@ export { plural, type PluralMessage } from './plural'
 export const LANGUAGES = ['en', 'pl'] as const
 export type Language = (typeof LANGUAGES)[number]
 
-/** Message tree: nested sections with string or plural leaves. */
-export type MessageTree = { readonly [key: string]: string | PluralMessage | MessageTree }
-
 /** Same structure as `T`, with any string values (used to type the translations). */
 export type Translation<T> = {
   readonly [K in keyof T]: T[K] extends string ? string : T[K] extends PluralMessage ? PluralMessage : Translation<T[K]>
@@ -69,8 +66,6 @@ export function detectLanguage(): Language {
 /**
  * Looks a message up and fills its placeholders.
  *
- * @param language - Language.
- * @param key - Dotted message key.
  * @param values - Placeholder values; `count` selects the plural form.
  * @returns The translated text (the key itself when missing, which TypeScript prevents).
  */
@@ -107,12 +102,7 @@ export interface I18n {
   formatNumber: (value: number) => string
 }
 
-/**
- * Builds the i18n helpers for a language.
- *
- * @param language - Language.
- * @param setLanguage - Language setter.
- */
+/** Builds the i18n helpers for a language. */
 function createI18n(language: Language, setLanguage: (language: Language) => void): I18n {
   const locale = LOCALES[language]
   return {
@@ -156,9 +146,7 @@ export function I18nProvider({ children, initialLanguage }: { children: ReactNod
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 
-/**
- * Returns the translation helpers of the current language.
- */
+/** Returns the translation helpers of the current language. */
 export function useI18n(): I18n {
   return useContext(I18nContext) ?? FALLBACK
 }

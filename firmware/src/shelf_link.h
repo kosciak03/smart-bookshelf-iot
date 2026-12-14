@@ -9,15 +9,10 @@
 
 #include "shelf_protocol.h"
 
-/**
- * @brief Called when a valid LED frame arrives.
- * @param frame Parsed frame.
- */
+/** @brief Called when a valid LED frame arrives. */
 using LedFrameHandler = void (*)(const shelf::LedFrame& frame);
 
-/**
- * @brief Called right after the MQTT session is (re)established, e.g. to resend the FSR states.
- */
+/** @brief Called right after the MQTT session is (re)established, e.g. to resend the FSR states. */
 using ConnectedHandler = void (*)();
 
 /**
@@ -35,6 +30,7 @@ class ShelfLink {
     Online,          ///< MQTT session established.
   };
 
+  /** @brief Sets up the MQTT buffer and the initial back-off. */
   ShelfLink();
 
   /**
@@ -61,9 +57,6 @@ class ShelfLink {
    * @return `true` if the broker acknowledged it.
    */
   bool publishRfid(const char* uidHex);
-
-  /** @brief Current state. */
-  State state() const { return state_; }
 
   /** @brief Whether the MQTT session is up. */
   bool online() const { return state_ == State::Online; }

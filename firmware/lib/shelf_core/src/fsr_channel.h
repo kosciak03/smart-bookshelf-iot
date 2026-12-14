@@ -28,9 +28,7 @@ struct FsrConfig {
   uint32_t debounceMs;
 };
 
-/**
- * @brief State machine of one FSR channel: smoothing, hysteresis and debounce.
- */
+/** @brief State machine of one FSR channel: smoothing, hysteresis and debounce. */
 class FsrChannel {
  public:
   /**

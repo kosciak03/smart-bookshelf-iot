@@ -3,21 +3,21 @@
  * REST endpoints of the smart shelf.
  *
  * Mounted under `/api/shelf`:
- * | Method | Path                 | Response                                  |
- * | ------ | -------------------- | ----------------------------------------- |
- * | GET    | `/`                  | `{ data: ShelfState }` (query: `shelf`)   |
- * | GET    | `/events`            | `{ data: ShelfEvent[] }` (query: `shelf`, `limit`) |
- * | GET    | `/stream`            | Server-Sent Events: `event: shelf` on every change |
- * | POST   | `/highlights/clear`  | 204 (query: `shelf`)                      |
- * | POST   | `/slots/:id/locate`  | `{ data: { slot } }` – blink the slot (also empty) |
- * | DELETE | `/slots/:id/locate`  | 204 – switch the blinking off early       |
+ * | Method | Path                | Response                                            |
+ * | ------ | ------------------- | --------------------------------------------------- |
+ * | GET    | `/`                 | `{ data: ShelfState }` (query: `shelf`)             |
+ * | GET    | `/events`           | `{ data: ShelfEvent[] }` (query: `shelf`, `limit`)  |
+ * | GET    | `/stream`           | Server-Sent Events: `event: shelf` on every change  |
+ * | POST   | `/highlights/clear` | 204 (query: `shelf`)                                |
+ * | POST   | `/slots/:id/locate` | `{ data: { slot } }`: blinks the slot, even if empty |
+ * | DELETE | `/slots/:id/locate` | 204: stops the blinking early                       |
  *
  * Mounted under `/api/books` (shelf actions on a book):
- * | Method | Path          | Body                    | Response                          |
- * | ------ | ------------- | ----------------------- | --------------------------------- |
- * | POST   | `/:id/locate` | —                       | `{ data: { slot } }`; 409 without slot |
- * | PUT    | `/:id/slot`   | `{ slotId: uuid\|null }` | `{ data: Book }`; 409 `SLOT_CONFLICT` |
- * | PUT    | `/:id/rfid`   | `{ uid: hex\|null }`     | `{ data: Book }`; 409 `RFID_CONFLICT` |
+ * | Method | Path          | Body                     | Response                               |
+ * | ------ | ------------- | ------------------------ | -------------------------------------- |
+ * | POST   | `/:id/locate` | -                        | `{ data: { slot } }`; 409 without slot |
+ * | PUT    | `/:id/slot`   | `{ slotId: uuid\|null }` | `{ data: Book }`; 409 `SLOT_CONFLICT`  |
+ * | PUT    | `/:id/rfid`   | `{ uid: hex\|null }`     | `{ data: Book }`; 409 `RFID_CONFLICT`  |
  */
 import { Router } from "express";
 import { z } from "zod";
@@ -78,9 +78,8 @@ shelfRouter.get("/events", async (req, res) => {
 });
 
 /**
- * Live change notifications for the web app (Server-Sent Events). Each event
- * only says *that* something changed (`{ shelfNumber, reason }`); the client
- * then re-fetches the shelf state and book lists.
+ * Server-Sent Events for the web app. An event only says that something
+ * changed (`{ shelfNumber, reason }`); the client re-fetches what it needs.
  */
 shelfRouter.get("/stream", (req, res) => {
   res.set({

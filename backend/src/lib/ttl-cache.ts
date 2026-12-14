@@ -1,9 +1,7 @@
 /**
  * @packageDocumentation
- * Minimal in-memory cache with per-entry expiry and a size limit.
- *
- * Used to avoid repeated calls to external book metadata APIs. Data is lost on
- * restart, which is acceptable for a single-instance development backend.
+ * Minimal in-memory cache with per-entry expiry and a size limit, used for
+ * ISBN metadata. Entries are lost on restart; fine for a single instance.
  */
 
 /** Stored value together with its expiry time. */
@@ -34,21 +32,13 @@ export class TtlCache<K, V> {
   private readonly maxEntries: number;
   private readonly now: () => number;
 
-  /**
-   * @param options - TTL, size limit and optional clock.
-   */
   constructor(options: TtlCacheOptions) {
     this.ttlMs = options.ttlMs;
     this.maxEntries = options.maxEntries;
     this.now = options.now ?? Date.now;
   }
 
-  /**
-   * Returns a value if present and not expired (expired entries are removed).
-   *
-   * @param key - Cache key.
-   * @returns The cached value, or `undefined` on a miss.
-   */
+  /** Returns the value, or `undefined` on a miss. Expired entries are dropped here. */
   get(key: K): V | undefined {
     const entry = this.entries.get(key);
     if (entry === undefined) return undefined;
@@ -60,11 +50,10 @@ export class TtlCache<K, V> {
   }
 
   /**
-   * Stores a value. When the cache is full, the oldest inserted entry is evicted.
+   * Stores a value. Re-setting a key makes it the newest entry; when the cache
+   * is full, the oldest inserted entry is evicted.
    *
-   * @param key - Cache key.
-   * @param value - Value to store.
-   * @param ttlMs - Optional TTL overriding the default one.
+   * @param ttlMs - Overrides the default TTL for this entry.
    */
   set(key: K, value: V, ttlMs: number = this.ttlMs): void {
     this.entries.delete(key);

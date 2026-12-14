@@ -23,22 +23,13 @@ export const SORT_FIELDS: readonly BookSortField[] = [
   'publishedYear',
 ]
 
-/**
- * Reading progress in percent (0–100), or `null` when the page count is unknown.
- *
- * @param pagesRead - Pages read.
- * @param pageCount - Total pages, or `null`.
- */
+/** Reading progress in percent (0–100), or `null` when the page count is unknown. */
 export function progressPercent(pagesRead: number, pageCount: number | null): number | null {
   if (pageCount === null || pageCount <= 0) return null
   return Math.min(100, Math.round((pagesRead / pageCount) * 100))
 }
 
-/**
- * Formats an ISBN-13 with a hyphen after the prefix for readability (`978-0132350884`).
- *
- * @param isbn - Normalized ISBN-13.
- */
+/** Formats a normalized ISBN-13 with a hyphen after the prefix (`978-0132350884`). */
 export function formatIsbn(isbn: string): string {
   return isbn.length === 13 ? `${isbn.slice(0, 3)}-${isbn.slice(3)}` : isbn
 }

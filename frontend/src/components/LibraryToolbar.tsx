@@ -14,7 +14,6 @@ export const SEARCH_DEBOUNCE_MS = 350
 /**
  * Search input that updates the URL after the user stops typing.
  *
- * @param props.value - Current search phrase from the URL.
  * @param props.onSearch - Called with the trimmed phrase.
  */
 export function SearchBox({ value, onSearch }: { value: string; onSearch: (q: string) => void }) {
@@ -39,7 +38,7 @@ export function SearchBox({ value, onSearch }: { value: string; onSearch: (q: st
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={t('toolbar.searchPlaceholder')}
-        className="w-full h-11 rounded-[var(--radius-ui)] border border-line bg-surface pl-9 pr-4 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+        className="w-full h-11 rounded-ui border border-line bg-surface pl-9 pr-4 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
       />
     </label>
   )
@@ -50,7 +49,7 @@ const SORT_OPTIONS: BookSortField[] = ['createdAt', 'updatedAt', 'title', 'autho
 
 /** Classes of the filter selects. */
 const SELECT_CLASSES =
-  'h-10 rounded-[var(--radius-ui)] border border-line bg-surface px-2 text-[15px] text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25'
+  'h-10 rounded-ui border border-line bg-surface px-2 text-[15px] text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25'
 
 /** Props of {@link LibraryToolbar}. */
 export interface LibraryToolbarProps {
@@ -58,9 +57,7 @@ export interface LibraryToolbarProps {
   onChange: (changes: LibraryFilterChanges) => void
 }
 
-/**
- * Renders the search box, the reading-status tabs and the filter row.
- */
+/** Search box, reading-status tabs and the filter row. */
 export function LibraryToolbar({ params, onChange }: LibraryToolbarProps) {
   const { t } = useI18n()
   const activeStatus = params.status?.length === 1 ? params.status[0] : undefined
@@ -68,7 +65,7 @@ export function LibraryToolbar({ params, onChange }: LibraryToolbarProps) {
   const ascendingByDefault = sort === 'title' || sort === 'author'
   const order = params.order ?? (ascendingByDefault ? 'asc' : 'desc')
   const hasFilters = Boolean(params.q || params.status || params.location || params.minRating || params.tag)
-  // Stable callback, so that re-renders do not restart the search debounce timer.
+  // Stable callback: re-renders must not restart the search debounce timer.
   const handleSearch = useCallback((q: string) => onChange({ q }), [onChange])
 
   return (
@@ -145,7 +142,7 @@ export function LibraryToolbar({ params, onChange }: LibraryToolbarProps) {
         <button
           type="button"
           onClick={() => onChange({ order: order === 'asc' ? 'desc' : 'asc' })}
-          className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius-ui)] border border-line bg-surface px-3 text-ink hover:bg-raised"
+          className="inline-flex h-10 items-center gap-1.5 rounded-ui border border-line bg-surface px-3 text-ink hover:bg-raised"
           aria-label={order === 'asc' ? t('toolbar.ascendingAria') : t('toolbar.descendingAria')}
         >
           {order === 'asc' ? (

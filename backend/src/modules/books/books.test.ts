@@ -13,12 +13,7 @@ const app = createApp();
 /** Minimal valid body for `POST /api/books`. */
 const minimalBook = { title: "Clean Code", author: "Robert C. Martin" };
 
-/**
- * Creates a book through the API and returns its JSON representation.
- *
- * @param body - Request body (merged over {@link minimalBook}).
- * @returns The created book.
- */
+/** Creates a book through the API; `body` is merged over {@link minimalBook}. */
 async function createBook(body: Record<string, unknown> = {}): Promise<Record<string, unknown> & { id: string }> {
   const response = await request(app)
     .post("/api/books")

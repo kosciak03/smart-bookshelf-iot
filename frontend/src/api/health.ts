@@ -21,8 +21,6 @@ export interface HealthResponse {
  * The backend answers HTTP 503 with a valid body when the database is down,
  * so the body is parsed for both 200 and 503 responses.
  *
- * @param signal - Optional abort signal used to cancel the request.
- * @returns The parsed health report.
  * @throws When the backend is unreachable or returns an unexpected response.
  */
 export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {

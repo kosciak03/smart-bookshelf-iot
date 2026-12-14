@@ -42,9 +42,6 @@ class LedStrip {
    */
   void tick(uint32_t nowMs);
 
-  /** @brief Whether the test sequence is running. */
-  bool testRunning() const { return testStep_ >= 0; }
-
  private:
   /** @brief Writes the current frame to the strip. */
   void renderFrame(uint32_t nowMs);

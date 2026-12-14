@@ -1,13 +1,13 @@
 /**
  * @packageDocumentation
- * `GET /api/isbn/:isbn` — looks up book metadata in external sources without
+ * `GET /api/isbn/:isbn`: looks up book metadata in external sources without
  * saving anything (used by the "add book" form to preview data).
  *
  * Responses:
  * - 200 `{ data: BookMetadata, meta: { cached } }`
- * - 400 `VALIDATION_ERROR` — invalid ISBN format or checksum
- * - 404 `ISBN_NOT_FOUND` — no source knows the ISBN
- * - 502 `METADATA_SOURCE_UNAVAILABLE` — every source failed
+ * - 400 `VALIDATION_ERROR`: invalid ISBN format or checksum
+ * - 404 `ISBN_NOT_FOUND`: no source knows the ISBN
+ * - 502 `METADATA_SOURCE_UNAVAILABLE`: every source failed
  */
 import { Router } from "express";
 import { z } from "zod";

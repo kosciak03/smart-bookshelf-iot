@@ -1,7 +1,7 @@
 /**
  * @packageDocumentation
- * Recorded-style responses of external ISBN APIs and a `fetch` mock router
- * used by unit and integration tests (no real network access).
+ * Canned responses of the external ISBN APIs and a `fetch` mock that serves
+ * them, so tests never touch the network.
  */
 import { vi } from "vitest";
 
@@ -84,10 +84,10 @@ export interface UpstreamScenario {
 }
 
 /**
- * Replaces the global `fetch` with a mock that routes requests to Google Books
- * or Open Library replies. Restore with `vi.unstubAllGlobals()`.
+ * Replaces the global `fetch` with a mock that answers Google Books and Open
+ * Library requests from `scenario` and throws on any other URL. Restore with
+ * `vi.unstubAllGlobals()`.
  *
- * @param scenario - Replies of both APIs.
  * @returns The mock, for asserting calls.
  */
 export function mockUpstreams(scenario: UpstreamScenario) {
@@ -109,12 +109,7 @@ export function mockUpstreams(scenario: UpstreamScenario) {
   return fetchMock;
 }
 
-/**
- * Returns the URLs requested through a fetch mock.
- *
- * @param fetchMock - Mock returned by {@link mockUpstreams}.
- * @returns Requested URLs in call order.
- */
+/** URLs requested through a {@link mockUpstreams} mock, in call order. */
 export function requestedUrls(fetchMock: ReturnType<typeof mockUpstreams>): string[] {
   return fetchMock.mock.calls.map(([input]) => String(input));
 }

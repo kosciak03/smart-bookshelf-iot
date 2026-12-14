@@ -50,14 +50,12 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 
 /** Classes of a navigation link. */
 function navClasses({ isActive }: { isActive: boolean }): string {
-  return `flex h-11 items-center gap-3 rounded-[var(--radius-ui)] px-3 text-[15px] transition-colors ${
+  return `flex h-11 items-center gap-3 rounded-ui px-3 text-[15px] transition-colors ${
     isActive ? 'bg-accent-soft font-bold text-ink' : 'text-ink hover:bg-raised'
   }`
 }
 
-/**
- * Status of the shelf device and the backend.
- */
+/** Status of the shelf device and the backend. */
 function DeviceStatus() {
   const { t } = useI18n()
   const { data: shelf } = useShelf()
@@ -66,7 +64,7 @@ function DeviceStatus() {
   const online = shelf?.device.online ?? false
   const rssi = shelf?.device.rssi
   return (
-    <div className="space-y-1 rounded-[var(--radius-ui)] border border-line bg-raised p-3 text-[13px]" role="status" aria-live="polite">
+    <div className="space-y-1 rounded-ui border border-line bg-raised p-3 text-[13px]" role="status" aria-live="polite">
       <div className="flex items-center justify-between gap-2">
         <span className="text-muted">{t('device.title')}</span>
         <span className="inline-flex items-center gap-1.5 font-medium">
@@ -86,16 +84,11 @@ function DeviceStatus() {
   )
 }
 
-/**
- * Auto / Light / Dark segmented switch.
- *
- * @param props.value - Current preference.
- * @param props.onChange - Called with the new preference.
- */
+/** Auto / Light / Dark segmented switch. */
 function ThemeSwitch({ value, onChange }: { value: ThemePreference; onChange: (value: ThemePreference) => void }) {
   const { t } = useI18n()
   return (
-    <div className="grid grid-cols-3 overflow-hidden rounded-[var(--radius-ui)] border border-line" role="group" aria-label={t('theme.label')}>
+    <div className="grid grid-cols-3 overflow-hidden rounded-ui border border-line" role="group" aria-label={t('theme.label')}>
       {THEME_OPTIONS.map(({ value: option, label, icon: Icon }, index) => (
         <button
           key={option}
@@ -114,13 +107,11 @@ function ThemeSwitch({ value, onChange }: { value: ThemePreference; onChange: (v
   )
 }
 
-/**
- * EN / PL language switch.
- */
+/** EN / PL language switch. */
 function LanguageSwitch() {
   const { language, setLanguage, t } = useI18n()
   return (
-    <div className="grid grid-cols-2 overflow-hidden rounded-[var(--radius-ui)] border border-line" role="group" aria-label={t('language.label')}>
+    <div className="grid grid-cols-2 overflow-hidden rounded-ui border border-line" role="group" aria-label={t('language.label')}>
       {LANGUAGES.map((option: Language, index) => (
         <button
           key={option}
@@ -140,9 +131,7 @@ function LanguageSwitch() {
   )
 }
 
-/**
- * Sidebar content shared by the desktop sidebar and the phone drawer.
- */
+/** Sidebar content shared by the desktop sidebar and the phone drawer. */
 function SidebarContent({ theme, children }: { theme: ReturnType<typeof useTheme>; children?: ReactNode }) {
   const { t } = useI18n()
   return (
@@ -165,9 +154,7 @@ function SidebarContent({ theme, children }: { theme: ReturnType<typeof useTheme
   )
 }
 
-/**
- * Renders the navigation and the active page (`<Outlet />`).
- */
+/** Renders the navigation and the active page (`<Outlet />`). */
 export function Layout() {
   const { t } = useI18n()
   const theme = useTheme()
@@ -196,7 +183,7 @@ export function Layout() {
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-label={t('nav.openMenu')}
-          className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-ui)] hover:bg-raised"
+          className="flex h-11 w-11 items-center justify-center rounded-ui hover:bg-raised"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -210,14 +197,14 @@ export function Layout() {
             current: t(THEME_OPTIONS.find((option) => option.value === theme.preference)!.label),
             next: t(nextTheme.label),
           })}
-          className="ml-auto flex h-11 w-11 items-center justify-center rounded-[var(--radius-ui)] text-muted hover:bg-raised"
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-ui text-muted hover:bg-raised"
         >
           <CurrentThemeIcon className="h-5 w-5" aria-hidden="true" />
         </button>
         <NavLink
           to="/books/new"
           aria-label={t('nav.addBook')}
-          className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-ui)] hover:bg-raised"
+          className="flex h-11 w-11 items-center justify-center rounded-ui hover:bg-raised"
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
         </NavLink>
@@ -233,7 +220,7 @@ export function Layout() {
                   type="button"
                   onClick={() => setDrawerOpen(false)}
                   aria-label={t('nav.closeMenu')}
-                  className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-ui)] hover:bg-raised"
+                  className="flex h-11 w-11 items-center justify-center rounded-ui hover:bg-raised"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>

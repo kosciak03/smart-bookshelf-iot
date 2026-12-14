@@ -2,23 +2,21 @@
  * @packageDocumentation
  * Text search over books with the PostgreSQL `pg_trgm` extension.
  *
- * The phrase is split into whitespace-separated terms and **every** term has to
- * match at least one of: title, author, publisher (case- and
- * diacritic-insensitive substring or trigram word similarity, so small typos
- * and missing Polish characters are tolerated), ISBN (digits, hyphens ignored,
- * ISBN-10 converted) or a tag (exact, case-insensitive).
+ * Every whitespace-separated term of the phrase must match at least one of:
+ * title, author or publisher (substring or trigram word similarity, ignoring
+ * case and diacritics, so small typos and missing Polish letters still match),
+ * the ISBN (hyphens ignored, ISBN-10 converted) or a tag (exact, any case).
  *
- * Each match gets a relevance score: a substring match beats a fuzzy match, and
- * title matches weigh more than author and publisher matches. The scores of
- * all terms are summed.
+ * Relevance: a substring match beats a fuzzy one and title outweighs author
+ * and publisher; the per-term scores are summed.
  *
- * Every branch of the match condition is index-backed, so PostgreSQL can
- * combine the indexes with a bitmap OR instead of scanning the table:
- * - text columns are compared through `immutable_unaccent()` and use trigram
- *   GIN expression indexes (migration `add_search_trigram_indexes`), which
- *   serve both `ILIKE` and the `<%` word-similarity operator;
- * - `isbn` has a trigram GIN index (partial `LIKE '%…%'` matches);
- * - `tags` has a GIN array index (`@>` containment).
+ * Each branch of the condition has an index, so PostgreSQL can use a bitmap
+ * OR instead of a sequential scan:
+ * - text columns go through `immutable_unaccent()` and have trigram GIN
+ *   expression indexes (migration `add_search_trigram_indexes`) serving both
+ *   `ILIKE` and the `<%` operator
+ * - `isbn` has a trigram GIN index for partial `LIKE '%…%'` matches
+ * - `tags` has a GIN array index for `@>`
  */
 import { Prisma } from "@prisma/client";
 import { normalizeIsbn } from "../../lib/isbn.js";
@@ -39,31 +37,21 @@ const EXACT_MATCH_SCORE = 1.5;
 /** Minimum number of digits for a partial ISBN match. */
 const MIN_ISBN_DIGITS = 3;
 
-/**
- * Escapes the `LIKE` wildcards (`%`, `_`) and the escape character itself.
- *
- * @param value - Raw user input.
- * @returns Value that matches literally inside a `LIKE` pattern.
- */
+/** Escapes `%`, `_` and the backslash so user input matches literally in a `LIKE` pattern. */
 export function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
-/**
- * Splits a search phrase into terms.
- *
- * @param phrase - Trimmed, non-empty search phrase.
- * @returns Lower-cased unique terms.
- */
+/** Splits a search phrase into lower-cased, unique terms. */
 export function splitSearchTerms(phrase: string): string[] {
   return [...new Set(phrase.toLowerCase().split(/\s+/).filter((term) => term !== ""))];
 }
 
 /**
- * Returns the ISBN fragment a term can match, if it looks like (part of) an ISBN.
+ * ISBN fragment a term can match.
  *
- * @param term - Single search term.
- * @returns A full ISBN-13 for a valid ISBN-10/13, digits of a partial ISBN, or `null`.
+ * @returns The ISBN-13 for a valid ISBN-10/13, the digits of a partial ISBN
+ *   (at least {@link MIN_ISBN_DIGITS}), or `null`.
  */
 export function isbnSearchFragment(term: string): string | null {
   const full = normalizeIsbn(term);
@@ -72,12 +60,7 @@ export function isbnSearchFragment(term: string): string | null {
   return /^\d+$/.test(digits) && digits.length >= MIN_ISBN_DIGITS ? digits : null;
 }
 
-/**
- * Builds the SQL match condition and score expression of a single term.
- *
- * @param term - Lower-cased search term.
- * @returns `condition` (boolean) and `score` (float) SQL fragments.
- */
+/** SQL match condition (boolean) and score (float) for one lower-cased term. */
 function termSql(term: string): { condition: Prisma.Sql; score: Prisma.Sql } {
   const pattern = Prisma.sql`immutable_unaccent(${`%${escapeLikePattern(term)}%`})`;
   const folded = Prisma.sql`immutable_unaccent(${term})`;
@@ -86,7 +69,7 @@ function termSql(term: string): { condition: Prisma.Sql; score: Prisma.Sql } {
   const title = Prisma.sql`immutable_unaccent("title")`;
   const author = Prisma.sql`immutable_unaccent("author")`;
   const publisher = Prisma.sql`immutable_unaccent("publisher")`;
-  // Array containment (not `= ANY`) so that the GIN index on "tags" can be used.
+  // `@>` rather than `= ANY`: only containment can use the GIN index on "tags".
   const tagMatch = Prisma.sql`"tags" @> ARRAY[${term}]::text[]`;
   const isbnMatch = isbn === null ? Prisma.sql`FALSE` : Prisma.sql`"isbn" LIKE ${`%${isbn}%`}`;
 
@@ -114,8 +97,8 @@ function termSql(term: string): { condition: Prisma.Sql; score: Prisma.Sql } {
 /**
  * Finds all books matching a search phrase.
  *
- * @param phrase - Trimmed, non-empty search phrase (validated by the query schema).
- * @returns Matching book ids with relevance scores, best match first.
+ * @param phrase - Trimmed and non-empty (the query schema guarantees it).
+ * @returns Book ids with scores, best match first.
  */
 export async function searchBooks(phrase: string): Promise<SearchMatch[]> {
   const terms = splitSearchTerms(phrase).map(termSql);

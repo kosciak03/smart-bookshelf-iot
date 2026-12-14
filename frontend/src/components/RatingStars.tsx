@@ -20,9 +20,7 @@ export interface RatingStarsProps {
   size?: 'sm' | 'md'
 }
 
-/**
- * Renders five stars.
- */
+/** Renders five stars. */
 export function RatingStars({ value, onChange, disabled = false, size = 'sm' }: RatingStarsProps) {
   const { t } = useI18n()
   const [hovered, setHovered] = useState<number | null>(null)

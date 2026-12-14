@@ -6,6 +6,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { BOOK_STATUSES } from '../api/books'
 import { validateBookForm, type BookFormField, type BookFormValues } from '../lib/book-form'
 import { useI18n, type MessageKey } from '../i18n/core'
+import { BUTTON_PRIMARY } from '../lib/ui'
 
 /** Props of {@link BookForm}. */
 export interface BookFormProps {
@@ -24,11 +25,9 @@ export interface BookFormProps {
 
 /** Classes of text inputs. */
 const INPUT_CLASSES =
-  'mt-1 w-full rounded-[var(--radius-ui)] border border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-danger'
+  'mt-1 w-full rounded-ui border border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-danger'
 
-/**
- * Renders the book form with client-side validation and server error display.
- */
+/** Book form with client-side validation and server error display. */
 export function BookForm({
   initialValues,
   onSubmit,
@@ -138,7 +137,7 @@ export function BookForm({
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-[var(--radius-ui)] bg-accent px-5 py-2 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60"
+          className={BUTTON_PRIMARY}
         >
           {submitting ? t('form.saving') : submitLabel}
         </button>

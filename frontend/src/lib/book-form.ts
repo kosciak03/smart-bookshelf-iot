@@ -41,11 +41,7 @@ export const EMPTY_BOOK_FORM: BookFormValues = {
   status: 'WANT_TO_READ',
 }
 
-/**
- * Fills the form from a stored book.
- *
- * @param book - Book to edit.
- */
+/** Fills the form from a stored book. */
 export function bookToFormValues(book: Book): BookFormValues {
   return {
     title: book.title,
@@ -64,7 +60,6 @@ export function bookToFormValues(book: Book): BookFormValues {
 /**
  * Splits the comma-separated tag input.
  *
- * @param text - Tag input.
  * @returns Trimmed, lower-cased, unique tags.
  */
 export function parseTags(text: string): string[] {
@@ -74,7 +69,6 @@ export function parseTags(text: string): string[] {
 /**
  * Parses an optional integer input.
  *
- * @param text - Input value.
  * @returns The number, `null` for an empty input, or `NaN` when invalid.
  */
 function parseOptionalInt(text: string): number | null {
@@ -86,7 +80,6 @@ function parseOptionalInt(text: string): number | null {
 /**
  * Validates the form.
  *
- * @param values - Form values.
  * @returns Message key of the error per invalid field; empty when the form is valid.
  */
 export function validateBookForm(values: BookFormValues): Partial<Record<BookFormField, MessageKey>> {
@@ -113,11 +106,7 @@ export function validateBookForm(values: BookFormValues): Partial<Record<BookFor
   return errors
 }
 
-/**
- * Converts form values into API field values (empty text → `null`).
- *
- * @param values - Valid form values.
- */
+/** Converts validated form values into API field values (empty text → `null`). */
 function toFields(values: BookFormValues): Required<Omit<BookInput, 'pagesRead' | 'rating' | 'startedAt' | 'finishedAt'>> {
   const text = (value: string): string | null => (value.trim() === '' ? null : value.trim())
   return {
@@ -134,11 +123,7 @@ function toFields(values: BookFormValues): Required<Omit<BookInput, 'pagesRead' 
   }
 }
 
-/**
- * Builds the body of `POST /api/books` (empty optional fields are omitted).
- *
- * @param values - Valid form values.
- */
+/** Builds the body of `POST /api/books` from validated values, omitting empty optional fields. */
 export function formValuesToCreateInput(values: BookFormValues): BookInput {
   const input: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(toFields(values))) {
@@ -153,8 +138,6 @@ export function formValuesToCreateInput(values: BookFormValues): BookInput {
  * reading status is not part of the edit form (it is changed on the details
  * page, where the reading rules apply).
  *
- * @param values - Valid form values.
- * @param original - Stored book.
  * @returns Changed fields (`null` clears a field); empty when nothing changed.
  */
 export function formValuesToPatch(values: BookFormValues, original: Book): BookInput {

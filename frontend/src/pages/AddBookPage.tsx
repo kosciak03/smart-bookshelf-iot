@@ -4,17 +4,19 @@
  * the details manually. `?mode=manual` opens the manual form, `&isbn=` fills
  * in the ISBN (used when a lookup finds nothing).
  */
-import { ArrowLeft, ScanBarcode, Search } from 'lucide-react'
+import { ScanBarcode, Search } from 'lucide-react'
 import { lazy, Suspense, useCallback, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { BOOK_STATUSES, type BookMetadata, type BookStatus } from '../api/books'
 import { BookCover } from '../components/BookCover'
+import { BackLink } from '../components/BackLink'
 import { BookForm } from '../components/BookForm'
 import { ErrorMessage, Spinner } from '../components/Feedback'
 import { useCreateBook, useImportBook, useIsbnLookup } from '../hooks/useBooks'
 import { EMPTY_BOOK_FORM, formValuesToCreateInput, type BookFormValues } from '../lib/book-form'
 import { useI18n } from '../i18n/core'
 import { formatIsbn } from '../lib/labels'
+import { BUTTON_PRIMARY, BUTTON_SECONDARY } from '../lib/ui'
 
 /** Barcode scanner, loaded on first use (the decoder library is large). */
 const BarcodeScanner = lazy(() => import('../components/BarcodeScanner').then((module) => ({ default: module.BarcodeScanner })))
@@ -25,9 +27,7 @@ const SOURCE_LABELS: Record<BookMetadata['source'], string> = {
   'open-library': 'Open Library',
 }
 
-/**
- * Renders the add-book page with the "By ISBN" and "Manually" tabs.
- */
+/** Add-book page with the "By ISBN" and "Manually" tabs. */
 export function AddBookPage() {
   const { t } = useI18n()
   const [search, setSearch] = useSearchParams()
@@ -49,10 +49,7 @@ export function AddBookPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-[15px] text-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {t('add.back')}
-      </Link>
+      <BackLink to="/" label={t('add.back')} />
       <h1 className="em text-3xl">{t('add.title')}</h1>
 
       <div className="flex gap-1 border-b border-line" role="tablist">
@@ -83,7 +80,6 @@ export function AddBookPage() {
 /**
  * ISBN lookup with a preview of the found metadata and an import button.
  *
- * @param props.initialIsbn - ISBN to prefill.
  * @param props.onManual - Switches to the manual form with the given ISBN.
  */
 function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: (isbn: string) => void }) {
@@ -128,13 +124,13 @@ function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: 
             onChange={(event) => setInput(event.target.value)}
             placeholder={t('add.isbnPlaceholder')}
             inputMode="numeric"
-            className="mt-1 w-full rounded-[var(--radius-ui)] border border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
+            className="mt-1 w-full rounded-ui border border-line bg-surface px-3 py-2 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
           />
         </label>
         <button
           type="submit"
           disabled={lookup.isFetching}
-          className="inline-flex items-center gap-2 rounded-[var(--radius-ui)] bg-accent px-4 py-2 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60"
+          className={BUTTON_PRIMARY}
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           {t('add.lookUp')}
@@ -142,7 +138,7 @@ function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: 
         <button
           type="button"
           onClick={() => setScanning(true)}
-          className="inline-flex items-center gap-2 rounded-[var(--radius-ui)] border border-line bg-surface px-4 py-2 text-[15px] font-medium hover:bg-raised"
+          className={BUTTON_SECONDARY}
         >
           <ScanBarcode className="h-4 w-4" aria-hidden="true" />
           {t('add.scan')}
@@ -170,7 +166,7 @@ function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: 
       )}
 
       {lookup.data && !lookup.isFetching && (
-        <article className="flex flex-col gap-5 rounded-[var(--radius-ui)] border border-line bg-surface p-5 sm:flex-row">
+        <article className="flex flex-col gap-5 rounded-ui border border-line bg-surface p-5 sm:flex-row">
           <div className="w-28 shrink-0">
             <BookCover title={lookup.data.title} author={lookup.data.author ?? ''} coverUrl={lookup.data.coverUrl} />
           </div>
@@ -205,7 +201,7 @@ function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: 
                   <select
                     value={status}
                     onChange={(event) => setStatus(event.target.value as BookStatus)}
-                    className="mt-1 rounded-[var(--radius-ui)] border border-line bg-surface px-2 py-1.5 text-[15px]"
+                    className="mt-1 rounded-ui border border-line bg-surface px-2 py-1.5 text-[15px]"
                   >
                     {BOOK_STATUSES.map((value) => (
                       <option key={value} value={value}>
@@ -218,7 +214,7 @@ function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: 
                   type="button"
                   disabled={importBook.isPending}
                   onClick={() => handleImport(lookup.data)}
-                  className="rounded-[var(--radius-ui)] bg-accent px-4 py-2 text-[15px] font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60"
+                  className={BUTTON_PRIMARY}
                 >
                   {importBook.isPending ? t('add.adding') : t('add.addToBooks')}
                 </button>
@@ -232,11 +228,7 @@ function IsbnImport({ initialIsbn, onManual }: { initialIsbn: string; onManual: 
   )
 }
 
-/**
- * Manual entry form.
- *
- * @param props.isbn - ISBN to prefill.
- */
+/** Manual entry form, optionally prefilled with an ISBN. */
 function ManualEntry({ isbn }: { isbn: string }) {
   const { t } = useI18n()
   const navigate = useNavigate()
@@ -248,7 +240,7 @@ function ManualEntry({ isbn }: { isbn: string }) {
   return (
     <div className="space-y-4">
       {create.error && create.error.details.length === 0 && <ErrorMessage error={create.error} />}
-      <div className="rounded-[var(--radius-ui)] border border-line bg-surface p-6 ">
+      <div className="rounded-ui border border-line bg-surface p-6 ">
         <BookForm
           initialValues={{ ...EMPTY_BOOK_FORM, isbn }}
           onSubmit={handleSubmit}

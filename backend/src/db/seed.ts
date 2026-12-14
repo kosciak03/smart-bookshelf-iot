@@ -1,14 +1,12 @@
 /**
  * @packageDocumentation
- * Idempotent database seed (`npm run db:seed` / `prisma db seed`).
+ * Idempotent database seed (`npm run db:seed` / `prisma db seed`):
+ * - slots are upserted by `(shelfNumber, slotNumber)`
+ * - books are upserted by `isbn` and reset to their sample values
+ * - any other book holding a sample slot or RFID UID is detached first, so
+ *   the unique constraints cannot fail
  *
- * Running it repeatedly yields the same state without duplicates:
- * - slots are upserted by `(shelfNumber, slotNumber)`,
- * - books are upserted by `isbn` and reset to their sample values,
- * - any other book occupying a sample slot or RFID UID is detached first,
- *   so unique constraints never fail.
- *
- * Shelf events are append-only and are intentionally not seeded.
+ * Shelf events are append-only and deliberately not seeded.
  */
 import type { Prisma } from "@prisma/client";
 import { isValidIsbn13 } from "../lib/isbn.js";
@@ -21,9 +19,8 @@ const SHELF_NUMBER = 1;
 /**
  * Upserts the shelf slots.
  *
- * @param tx - Transaction client.
  * @param occupiedSlots - Slot numbers whose FSR should report an item.
- * @returns Map from slot number to slot id.
+ * @returns Slot id by slot number.
  */
 async function seedSlots(tx: Prisma.TransactionClient, occupiedSlots: ReadonlySet<number>): Promise<Map<number, string>> {
   const slotIds = new Map<number, string>();
@@ -45,12 +42,7 @@ async function seedSlots(tx: Prisma.TransactionClient, occupiedSlots: ReadonlySe
   return slotIds;
 }
 
-/**
- * Upserts the sample books and links them to their slots.
- *
- * @param tx - Transaction client.
- * @param slotIds - Map from slot number to slot id.
- */
+/** Upserts the sample books and links them to their slots. */
 async function seedBooks(tx: Prisma.TransactionClient, slotIds: ReadonlyMap<number, string>): Promise<void> {
   for (const { slotNumber, ...book } of SEED_BOOKS) {
     const slotId = slotNumber === null ? null : (slotIds.get(slotNumber) ?? null);
@@ -74,9 +66,7 @@ async function seedBooks(tx: Prisma.TransactionClient, slotIds: ReadonlyMap<numb
   }
 }
 
-/**
- * Validates the sample data and writes it in a single transaction.
- */
+/** Validates the sample data and writes it in one transaction. */
 async function main(): Promise<void> {
   const invalid = SEED_BOOKS.filter((book) => !isValidIsbn13(book.isbn));
   if (invalid.length > 0) {

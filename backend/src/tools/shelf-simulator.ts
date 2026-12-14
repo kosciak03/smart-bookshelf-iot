@@ -38,24 +38,14 @@ const client = connect(url, {
   will: { topic: topic("status"), payload: Buffer.from(JSON.stringify({ online: false })), qos: 1, retain: true },
 });
 
-/**
- * Publishes a JSON message.
- *
- * @param kind - Message kind.
- * @param payload - JSON payload.
- * @param retain - Retain flag.
- */
+/** Publishes a JSON message to this shelf's topic with QoS 1. */
 function send(kind: "status" | "fsr" | "rfid", payload: unknown, retain = false): Promise<void> {
   return new Promise((resolve, reject) => {
     client.publish(topic(kind), JSON.stringify(payload), { qos: 1, retain }, (error) => (error ? reject(error) : resolve()));
   });
 }
 
-/**
- * Renders an LED frame as coloured blocks (24-bit ANSI colours).
- *
- * @param frame - Frame received from the backend.
- */
+/** Renders an LED frame as coloured blocks (24-bit ANSI colours) plus a legend of lit slots. */
 function renderFrame(frame: LedFrame): string {
   const blocks = frame.pixels.map((pixel) => {
     const [r, g, b] = [1, 3, 5].map((offset) => parseInt(pixel.color.slice(offset, offset + 2), 16));
@@ -74,12 +64,7 @@ function printState(): void {
   console.log(`FSR  ${occupied.map((value, index) => `slot ${index + 1}: ${value ? "■ book" : "□ empty"}`).join(" | ")}`);
 }
 
-/**
- * Parses a slot number argument.
- *
- * @param value - Command argument.
- * @returns The FSR channel, or `null` when invalid.
- */
+/** Maps a 1-based slot argument to its FSR channel, or `null` when out of range. */
 function channelOf(value: string | undefined): number | null {
   const slot = Number(value);
   return Number.isInteger(slot) && slot >= 1 && slot <= SLOT_COUNT ? slot - 1 : null;
@@ -88,7 +73,6 @@ function channelOf(value: string | undefined): number | null {
 /**
  * Executes one simulator command.
  *
- * @param line - Command line.
  * @returns `false` when the simulator should exit.
  */
 async function run(line: string): Promise<boolean> {
@@ -110,7 +94,7 @@ async function run(line: string): Promise<boolean> {
     }
     case "scan":
       if (!argument) {
-        console.log("Usage: scan <uid>   (e.g. scan 04A1B2C3D4E501 — Clean Code in the seed data)");
+        console.log("Usage: scan <uid>   (e.g. scan 04A1B2C3D4E501 = Clean Code in the seed data)");
         return true;
       }
       await send("rfid", { uid: argument });

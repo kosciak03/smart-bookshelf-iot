@@ -1,13 +1,12 @@
 /**
  * @packageDocumentation
- * Sample data for local development: the five slots of the prototype shelf
- * and a handful of books covering every reading and location status.
- *
- * All values (including dates) are constants, so seeding is deterministic.
+ * Development sample data: the five slots of the prototype shelf and a few
+ * books covering every reading and location status. Dates are constants, so
+ * seeding is deterministic.
  */
 import type { BookStatus, LocationStatus } from "@prisma/client";
 
-/**
+/*
  * Physical LED layout of the prototype strip (11 × WS2812B):
  *
  * ```
@@ -15,13 +14,9 @@ import type { BookStatus, LocationStatus } from "@prisma/client";
  *        WALL  SLOT1 WALL  SLOT2 WALL  SLOT3 WALL  SLOT4 WALL  SLOT5 WALL
  * ```
  *
- * Wall LEDs (even indexes) are static white separators; each slot has exactly
- * one LED (odd index `2n - 1` for slot `n`) whose colour reflects the slot state.
+ * Even indexes are static white walls; slot `n` has one LED at `2n - 1` that
+ * shows its state. Strip length: `SHELF_LED_COUNT` (default 11).
  */
-export const TOTAL_LEDS = 11;
-
-/** Indexes of the white separator ("wall") LEDs. */
-export const WALL_LED_INDEXES: readonly number[] = [0, 2, 4, 6, 8, 10];
 
 /** Definition of a shelf slot to be seeded. */
 export interface SeedSlot {
@@ -33,7 +28,7 @@ export interface SeedSlot {
 
 /**
  * Five slots of shelf 1. FSR channel `n` is wired to FSR_(n+1)
- * (GPIO 34, 35, 32, 33, 36 — see AGENTS.md); slot `n` uses LED `2n - 1`.
+ * (GPIO 34, 35, 32, 33, 36, see firmware/include/config.h); slot `n` uses LED `2n - 1`.
  */
 export const SEED_SLOTS: readonly SeedSlot[] = Array.from({ length: 5 }, (_, index) => ({
   slotNumber: index + 1,
@@ -62,12 +57,7 @@ export interface SeedBook {
   rfidUid: string | null;
 }
 
-/**
- * Builds the Open Library cover URL for an ISBN.
- *
- * @param isbn - Normalized ISBN-13.
- * @returns URL of the large cover image.
- */
+/** Open Library URL of the large cover image for an ISBN-13. */
 export function openLibraryCoverUrl(isbn: string): string {
   return `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`;
 }

@@ -15,11 +15,7 @@ export const THEME_STORAGE_KEY = 'sb-theme'
 /** Media query of the operating system's dark mode. */
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
-/**
- * Reads the saved preference.
- *
- * @returns The saved preference, `system` when none or storage is unavailable.
- */
+/** Reads the saved preference; `system` when none is saved or storage is unavailable. */
 export function readThemePreference(): ThemePreference {
   try {
     const value = localStorage.getItem(THEME_STORAGE_KEY)
@@ -29,22 +25,13 @@ export function readThemePreference(): ThemePreference {
   }
 }
 
-/**
- * Resolves a preference to the theme to show.
- *
- * @param preference - User's preference.
- * @returns `dark` or `light`.
- */
+/** Resolves a preference to the theme to show (`dark` or `light`). */
 export function resolveTheme(preference: ThemePreference): 'light' | 'dark' {
   if (preference !== 'system') return preference
   return typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light'
 }
 
-/**
- * Applies a preference to the document.
- *
- * @param preference - User's preference.
- */
+/** Applies a preference to the document. */
 export function applyTheme(preference: ThemePreference): void {
   document.documentElement.classList.toggle('dark', resolveTheme(preference) === 'dark')
 }

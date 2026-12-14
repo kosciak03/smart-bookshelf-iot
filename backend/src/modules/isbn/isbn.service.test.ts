@@ -10,12 +10,7 @@ import { ProviderError, type BookMetadata, type MetadataProvider, type MetadataS
 
 const ISBN = "9780132350884";
 
-/**
- * Builds metadata attributed to a source.
- *
- * @param source - Source name.
- * @returns Sample metadata.
- */
+/** Sample "Clean Code" metadata attributed to `source`. */
 function metadataFrom(source: MetadataSource): BookMetadata {
   return {
     isbn: ISBN,
@@ -35,13 +30,7 @@ function metadataFrom(source: MetadataSource): BookMetadata {
 /** Behaviour of a fake provider. */
 type FakeBehaviour = "hit" | "miss" | "fail";
 
-/**
- * Creates a fake provider with a spied `lookup`.
- *
- * @param name - Source name.
- * @param behaviour - Whether it finds the book, misses or fails.
- * @returns The provider.
- */
+/** Fake provider whose `lookup` is a spy that hits, misses or fails. */
 function fakeProvider(name: MetadataSource, behaviour: FakeBehaviour): MetadataProvider & { lookup: ReturnType<typeof vi.fn> } {
   return {
     name,
@@ -52,13 +41,7 @@ function fakeProvider(name: MetadataSource, behaviour: FakeBehaviour): MetadataP
   };
 }
 
-/**
- * Creates a service with two fake providers and a manual clock.
- *
- * @param google - Behaviour of the first provider.
- * @param openLibrary - Behaviour of the second provider.
- * @returns Service, providers and a clock control.
- */
+/** Service with two fake providers (Google Books first) and a manual clock. */
 function setup(google: FakeBehaviour, openLibrary: FakeBehaviour) {
   let now = 0;
   const providers = [fakeProvider("google-books", google), fakeProvider("open-library", openLibrary)] as const;

@@ -9,7 +9,7 @@ import { LocateFixed } from 'lucide-react'
 import type { ShelfSlot } from '../api/shelf'
 import { useI18n } from '../i18n/core'
 import { locateSecondsLeft, useLocateBook, useNow, useShelf, useStopLocate } from '../hooks/useShelf'
-import { errorMessage } from './Feedback'
+import { InlineError } from './Feedback'
 
 /** Props of {@link LocateButton}. */
 export interface LocateButtonProps {
@@ -20,22 +20,14 @@ export interface LocateButtonProps {
   variant?: 'card' | 'panel'
 }
 
-/**
- * Finds the live state of a slot.
- *
- * @param slots - Slots of the shelf state.
- * @param slotId - Slot id.
- */
+/** Finds the live state of a slot. */
 export function findSlot(slots: ShelfSlot[] | undefined, slotId: string): ShelfSlot | undefined {
   return slots?.find((slot) => slot.id === slotId)
 }
 
-/**
- * Renders the button.
- */
+/** Renders the button. */
 export function LocateButton({ bookId, slotId, variant = 'card' }: LocateButtonProps) {
-  const i18n = useI18n()
-  const { t } = i18n
+  const { t } = useI18n()
   const { data: shelf } = useShelf()
   const slot = findSlot(shelf?.slots, slotId)
   const blinking = slot?.highlight === 'LOCATE'
@@ -59,7 +51,7 @@ export function LocateButton({ bookId, slotId, variant = 'card' }: LocateButtonP
         disabled={busy}
         onClick={() => (blinking ? stop.mutate(slotId) : locate.mutate(bookId))}
         aria-pressed={blinking}
-        className={`inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-ui)] border px-3 font-medium transition-colors disabled:opacity-60 ${size} ${look}`}
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-ui border px-3 font-medium transition-colors disabled:opacity-60 ${size} ${look}`}
       >
         {blinking ? (
           <span className="h-2 w-2 rounded-full bg-locate animate-led-blink" aria-hidden="true" />
@@ -72,11 +64,7 @@ export function LocateButton({ bookId, slotId, variant = 'card' }: LocateButtonP
             : t('locate.blinkingShort')
           : t('locate.find')}
       </button>
-      {(locate.error || stop.error) && (
-        <p className="text-[13px] text-danger" role="alert">
-          {errorMessage(locate.error ?? stop.error, i18n)}
-        </p>
-      )}
+      <InlineError error={locate.error ?? stop.error} />
     </div>
   )
 }

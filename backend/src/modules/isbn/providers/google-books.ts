@@ -57,13 +57,9 @@ export interface GoogleBooksProviderOptions {
 }
 
 /**
- * Picks the volume whose identifiers match the requested ISBN. Google may
- * return loosely related volumes, so a volume is accepted only when it lists
- * the ISBN, or when it is the only result and has no identifiers at all.
- *
- * @param volumes - Volumes from the search response.
- * @param isbn - Requested ISBN-13.
- * @returns The matching volume, or `undefined`.
+ * Picks the volume for the requested ISBN. Google also returns loosely related
+ * volumes, so we accept one only when it lists the ISBN, or when it is the
+ * single result and has no identifiers at all.
  */
 function pickVolume(volumes: readonly GoogleVolumeInfo[], isbn: string): GoogleVolumeInfo | undefined {
   const matching = volumes.find((volume) =>
@@ -77,9 +73,7 @@ function pickVolume(volumes: readonly GoogleVolumeInfo[], isbn: string): GoogleV
 /**
  * Maps a Google Books volume to normalized metadata.
  *
- * @param volume - Parsed `volumeInfo`.
- * @param isbn - Requested ISBN-13.
- * @returns Metadata, or `null` when the volume has no title.
+ * @returns `null` when the volume has no title.
  */
 export function mapGoogleVolume(volume: GoogleVolumeInfo, isbn: string): BookMetadata | null {
   const title = cleanText(
@@ -89,7 +83,7 @@ export function mapGoogleVolume(volume: GoogleVolumeInfo, isbn: string): BookMet
   if (title === null || title.startsWith(":")) return null;
 
   const authors = (volume.authors ?? []).map((name) => name.trim()).filter(Boolean);
-  // "edge=curl" adds a page-curl effect to the thumbnail; remove it.
+  // "edge=curl" draws a page-curl effect on the thumbnail.
   const thumbnail = (volume.imageLinks?.thumbnail ?? volume.imageLinks?.smallThumbnail)?.replace(/&edge=curl/g, "");
 
   return {
@@ -111,9 +105,6 @@ export function mapGoogleVolume(volume: GoogleVolumeInfo, isbn: string): BookMet
 export class GoogleBooksProvider implements MetadataProvider {
   readonly name = "google-books" as const;
 
-  /**
-   * @param options - API key and timeout.
-   */
   constructor(private readonly options: GoogleBooksProviderOptions) {}
 
   /** @inheritDoc */

@@ -8,12 +8,11 @@ import { useI18n } from '../i18n/core'
 
 /** Classes of the page buttons. */
 const BUTTON_CLASSES =
-  'inline-flex items-center gap-1 rounded-[var(--radius-ui)] border border-line bg-surface px-3 py-1.5 text-[15px] hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex items-center gap-1 rounded-ui border border-line bg-surface px-3 py-1.5 text-[15px] hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40'
 
 /**
  * Renders the pagination bar (hidden when everything fits on one page).
  *
- * @param props.meta - Pagination metadata of the current response.
  * @param props.onPageChange - Called with the requested page number.
  */
 export function Pagination({ meta, onPageChange }: { meta: PageMeta; onPageChange: (page: number) => void }) {

@@ -5,12 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { TtlCache } from "./ttl-cache.js";
 
-/**
- * Creates a cache driven by a manual clock.
- *
- * @param maxEntries - Size limit.
- * @returns The cache and a function advancing the clock.
- */
+/** Cache with a 1 s TTL and a manual clock (`advance(ms)`). */
 function createCache(maxEntries = 10) {
   let now = 0;
   const cache = new TtlCache<string, number>({ ttlMs: 1000, maxEntries, now: () => now });

@@ -1,7 +1,10 @@
 PROJECT_NAME           = "Smart Bookshelf IoT Firmware"
 PROJECT_BRIEF          = "ESP32 Firmware for RFID Identification, FSR Weight Sensing, and WS2812B LED Localization"
 OUTPUT_DIRECTORY       = docs/doxygen
-INPUT                  = firmware/src firmware/include
+INPUT                  = firmware/src firmware/include firmware/lib
+EXCLUDE_PATTERNS       = */.pio/* */secrets.h
+USE_MDFILE_AS_MAINPAGE = firmware/README.md
+INPUT                 += firmware/README.md
 FILE_PATTERNS          = *.cpp *.h
 RECURSIVE              = YES
 EXTRACT_ALL            = YES

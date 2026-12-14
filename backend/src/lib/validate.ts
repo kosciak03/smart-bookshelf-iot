@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Helpers for validating request input with `zod`.
+ * Request validation with `zod`.
  */
 import type { z } from "zod";
 import { ValidationError, type ErrorDetail } from "./http-errors.js";
@@ -9,12 +9,8 @@ import { ValidationError, type ErrorDetail } from "./http-errors.js";
 export type RequestLocation = "body" | "query" | "params";
 
 /**
- * Converts zod issues into API error details, prefixing each path with the
- * request location (e.g. `body.pagesRead`).
- *
- * @param issues - Issues reported by zod.
- * @param location - Optional request location prefix.
- * @returns Error details suitable for an error response.
+ * Converts zod issues into API error details. Paths get the request location
+ * as a prefix (`body.pagesRead`); an empty path becomes `(root)`.
  */
 export function zodIssuesToDetails(issues: readonly z.core.$ZodIssue[], location?: RequestLocation): ErrorDetail[] {
   return issues.map((issue) => ({
@@ -24,13 +20,10 @@ export function zodIssuesToDetails(issues: readonly z.core.$ZodIssue[], location
 }
 
 /**
- * Parses request data with a zod schema.
+ * Parses `req.body`, `req.query` or `req.params` with a zod schema.
  *
- * @param schema - Schema describing the expected data.
- * @param data - Raw input (`req.body`, `req.query` or `req.params`).
- * @param location - Which part of the request is validated.
  * @returns The parsed (and transformed) data.
- * @throws {@link ValidationError} (HTTP 400) when the data is invalid.
+ * @throws {@link ValidationError} (400) when the data is invalid.
  */
 export function parseRequest<S extends z.ZodType>(schema: S, data: unknown, location: RequestLocation): z.output<S> {
   const result = schema.safeParse(data);

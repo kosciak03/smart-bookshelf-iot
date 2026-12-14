@@ -55,7 +55,6 @@ export interface LibraryStats {
  * Fetches the reading statistics.
  *
  * @param year - Year of the monthly breakdown (`undefined` = current year).
- * @param signal - Abort signal.
  */
 export async function fetchStats(year?: number, signal?: AbortSignal): Promise<LibraryStats> {
   const response = await apiRequest<{ data: LibraryStats }>('/stats', {

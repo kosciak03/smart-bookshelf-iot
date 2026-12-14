@@ -90,7 +90,7 @@ describe('barcode scanning on the add-book page', () => {
     )
     renderApp('/books/new')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Scan barcode' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Scan barcode' }))
     const dialog = await screen.findByRole('dialog', { name: 'Scan ISBN barcode' })
     await waitFor(() => expect(scanner.onCode).not.toBeNull())
 
@@ -111,7 +111,7 @@ describe('barcode scanning on the add-book page', () => {
     mockApi(() => undefined)
     renderApp('/books/new')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Scan barcode' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Scan barcode' }))
     expect(await screen.findByText(/Camera access was denied/)).toBeInTheDocument()
     expect(screen.getByText('Use a photo of the barcode')).toBeInTheDocument()
 

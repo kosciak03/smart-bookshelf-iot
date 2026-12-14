@@ -1,22 +1,15 @@
 /**
  * @packageDocumentation
- * Loads and validates process environment variables.
- *
- * Variables are read from `backend/.env` (if present) and then validated with
- * `zod`, so the application fails fast on startup when the configuration is
- * incomplete instead of failing later at runtime.
+ * Environment configuration. Reads `backend/.env` if present and validates
+ * everything with `zod` at startup, so a bad config fails immediately rather
+ * than on first use.
  */
 import dotenv from "dotenv";
 import { z } from "zod";
 
 dotenv.config({ quiet: true });
 
-/**
- * Checks whether a string is an IANA time zone known to the runtime.
- *
- * @param zone - Time zone name, e.g. `Europe/Warsaw`.
- * @returns `true` when `Intl` accepts the zone.
- */
+/** Whether `Intl` knows the IANA time zone (e.g. `Europe/Warsaw`). */
 function isValidTimeZone(zone: string): boolean {
   try {
     new Intl.DateTimeFormat("en", { timeZone: zone });
@@ -26,11 +19,8 @@ function isValidTimeZone(zone: string): boolean {
   }
 }
 
-/**
- * Schema describing every environment variable used by the backend.
- */
+/** Every environment variable the backend reads. */
 const envSchema = z.object({
-  /** Runtime mode of the Node.js process. */
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   /** TCP port the HTTP server listens on. */
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
@@ -86,15 +76,10 @@ const envSchema = z.object({
   SHELF_LED_COUNT: z.coerce.number().int().min(1).max(300).default(11),
 });
 
-/** Strongly typed, validated application configuration. */
+/** Validated application configuration. */
 export type Env = z.infer<typeof envSchema>;
 
-/**
- * Parses `process.env` against {@link envSchema}.
- *
- * @returns The validated configuration object.
- * @throws Terminates the process with exit code 1 when validation fails.
- */
+/** Parses `process.env`; prints the problems and exits with code 1 when it is invalid. */
 function loadEnv(): Env {
   const result = envSchema.safeParse(process.env);
   if (!result.success) {
@@ -104,5 +89,5 @@ function loadEnv(): Env {
   return result.data;
 }
 
-/** Validated application configuration (singleton). */
+/** Application configuration, loaded once on import. */
 export const env: Env = loadEnv();

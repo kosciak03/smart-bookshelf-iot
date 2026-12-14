@@ -1,9 +1,8 @@
 /**
  * @packageDocumentation
- * Business rules for reading progress, reading status, reading dates and rating.
- *
- * The rules are a pure function of the stored state, the requested change and
- * the current time, so they can be unit-tested without a database.
+ * Rules for reading progress, status, reading dates and rating. They are a
+ * pure function of the stored state, the change and the current time, so the
+ * tests need no database.
  *
  * **Derived status** (only when `status` is not given explicitly):
  * - `pagesRead > 0` on a `WANT_TO_READ` book → `READING`;
@@ -16,9 +15,8 @@
  * - → `READ`: `finishedAt` = now when unknown;
  * - → `WANT_TO_READ`: progress, reading dates and rating are cleared.
  *
- * When a book is created no dates are filled in automatically: a book added
- * to the catalogue may have been read long ago, and a made-up date would
- * distort reading statistics.
+ * New books never get automatic dates: a book added to the catalogue may have
+ * been read years ago, and an invented date would skew the statistics.
  *
  * **State invariants** (also enforced by CHECK constraints in the database):
  * - `0 <= pagesRead <= pageCount`, `startedAt <= finishedAt`;
@@ -74,10 +72,8 @@ export const FUTURE_DATE_TOLERANCE_MS = 24 * 60 * 60 * 1000;
 /**
  * Applies the reading rules to a requested change.
  *
- * @param previous - Stored state of the book, or `null` when the book is being created.
- * @param patch - Reading fields given in the request.
- * @param now - Current time (injected for testability).
- * @returns The final state and any rule violations.
+ * @param previous - Stored state, or `null` when the book is being created.
+ * @param now - Injected so tests control the clock.
  */
 export function applyReadingRules(previous: ReadingState | null, patch: ReadingPatch, now: Date): ReadingRulesResult {
   const isCreate = previous === null;
@@ -136,10 +132,7 @@ export function applyReadingRules(previous: ReadingState | null, patch: ReadingP
 /**
  * Checks the invariants of a final reading state.
  *
- * @param state - State to check.
- * @param patch - Requested change (only given dates are checked against `now`).
- * @param now - Current time.
- * @returns Rule violations; empty when the state is valid.
+ * @param patch - Only dates given here are checked against `now`.
  */
 export function readingStateIssues(state: ReadingState, patch: ReadingPatch, now: Date): ReadingIssue[] {
   const issues: ReadingIssue[] = [];

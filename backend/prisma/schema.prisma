@@ -1,4 +1,4 @@
-// Smart Bookshelf IoT — database schema (Prisma 5.22, PostgreSQL 16).
+// Smart Bookshelf IoT: database schema (Prisma 5.22, PostgreSQL 16).
 //
 // Integrity rules that Prisma cannot express (CHECK constraints such as
 // rating 1–5 or FSR channel 0–4) are added manually in the migration SQL.
@@ -44,9 +44,9 @@ enum ShelfEventType {
   RFID_SCANNED
   /// A book was placed in a slot other than its assigned one.
   MISPLACED
-  /// LEDs of a slot were switched on to locate a book.
+  /// A slot was lit to locate a book or to show where a scanned book goes.
   HIGHLIGHT_ON
-  /// LEDs of a slot were switched off (manually or after a timeout).
+  /// A slot light went off (cancelled, cleared, book taken out or timed out).
   HIGHLIGHT_OFF
 }
 

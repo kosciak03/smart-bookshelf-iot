@@ -1,7 +1,7 @@
 /**
  * @packageDocumentation
- * Central error handling: converts every error thrown in a route into a JSON
- * response of the shape {@link ErrorResponse}.
+ * Central error handling: every error thrown in a route becomes an
+ * {@link ErrorResponse}.
  *
  * | Source                               | Status | Code                |
  * | ------------------------------------ | ------ | ------------------- |
@@ -23,15 +23,7 @@ import { env } from "../config/env.js";
 import { HttpError, type ErrorCode, type ErrorDetail, type ErrorResponse } from "../lib/http-errors.js";
 import { zodIssuesToDetails } from "../lib/validate.js";
 
-/**
- * Writes an error response.
- *
- * @param res - Express response.
- * @param status - HTTP status code.
- * @param code - Machine-readable error code.
- * @param message - Human-readable description.
- * @param details - Optional field-level details.
- */
+/** Writes an error response; `details` is omitted from the body when absent. */
 function sendError(res: Response, status: number, code: ErrorCode, message: string, details?: ErrorDetail[]): void {
   const body: ErrorResponse = { error: details ? { code, message, details } : { code, message } };
   res.status(status).json(body);
@@ -43,26 +35,17 @@ interface BodyParserError {
   status: number;
 }
 
-/**
- * Type guard for `body-parser` errors.
- *
- * @param error - Any thrown value.
- * @returns `true` when the error comes from body parsing.
- */
+/** Type guard for errors raised by `body-parser`. */
 function isBodyParserError(error: unknown): error is BodyParserError {
   return typeof error === "object" && error !== null && "type" in error && "status" in error;
 }
 
-/**
- * Fallback for unknown routes: responds with 404 `NOT_FOUND`.
- */
+/** Fallback for unknown routes: 404 `NOT_FOUND`. */
 export const notFoundHandler: RequestHandler = (req, res) => {
   sendError(res, 404, "NOT_FOUND", `Route ${req.method} ${req.path} does not exist`);
 };
 
-/**
- * Express error-handling middleware (must be registered last).
- */
+/** Express error-handling middleware; register it last. */
 export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   if (res.headersSent) {
     next(error);

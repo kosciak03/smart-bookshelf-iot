@@ -2,29 +2,27 @@
  * @packageDocumentation
  * REST endpoints for the book catalogue (mounted under `/api/books`).
  *
- * | Method | Path   | Success | Response body                      |
- * | ------ | ------ | ------- | ---------------------------------- |
- * | GET    | `/`    | 200     | `{ data: Book[], meta: PageMeta }` |
- * | GET    | `/:id` | 200     | `{ data: Book }`                   |
- * | POST   | `/`    | 201     | `{ data: Book }` + `Location`      |
- * | POST   | `/import` | 201  | `{ data: Book, meta: { source, cached } }` |
- * | PATCH  | `/:id` | 200     | `{ data: Book }`                   |
- * | DELETE | `/:id` | 204     | —                                  |
+ * | Method | Path      | Success | Response body                              |
+ * | ------ | --------- | ------- | ------------------------------------------ |
+ * | GET    | `/`       | 200     | `{ data: Book[], meta: PageMeta }`         |
+ * | GET    | `/:id`    | 200     | `{ data: Book }`                           |
+ * | POST   | `/`       | 201     | `{ data: Book }` + `Location`              |
+ * | POST   | `/import` | 201     | `{ data: Book, meta: { source, cached } }` |
+ * | PATCH  | `/:id`    | 200     | `{ data: Book }`                           |
+ * | DELETE | `/:id`    | 204     | -                                          |
  *
  * `GET /` query parameters (all optional):
- * - `q` – search phrase (title, author, publisher, ISBN, tag; typo- and diacritic-tolerant),
- * - `status`, `location` – one or more enum values (`a,b` or repeated keys),
- * - `minRating` – 1–5, `tag` – required tags (all must match),
- * - `sort` – `relevance` (default with `q`), `title`, `author`, `createdAt`
- *   (default), `updatedAt`, `rating`, `publishedYear`; `order` – `asc`/`desc`
- *   (default `asc` for text fields, `desc` otherwise),
- * - `page`, `pageSize` – pagination (`pageSize` ≤ 100).
+ * - `q`: search phrase over title, author, publisher, ISBN and tags (tolerates typos and missing diacritics)
+ * - `status`, `location`: one or more enum values (`a,b` or repeated keys)
+ * - `minRating`: 1-5; `tag`: required tags, all must match
+ * - `sort`: `relevance` (default with `q`), `title`, `author`, `createdAt`
+ *   (default), `updatedAt`, `rating`, `publishedYear`; `order`: `asc`/`desc`
+ *   (default `asc` for text fields, `desc` otherwise)
+ * - `page`, `pageSize`: pagination, `pageSize` at most 100
  *
- * `POST /`, `POST /import` and `PATCH /:id` apply the reading rules from
- * `book-rules.ts` (progress → status, status change → reading dates, rating
- * only for READING/READ books).
- *
- * Errors use the common format described in `lib/http-errors.ts`.
+ * Writes go through the reading rules in `book-rules.ts` (progress sets the
+ * status, status changes set reading dates, rating only for READING/READ).
+ * Error format: see `lib/http-errors.ts`.
  */
 import { Router } from "express";
 import { parseRequest } from "../../lib/validate.js";

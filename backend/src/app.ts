@@ -1,9 +1,7 @@
 /**
  * @packageDocumentation
- * Express application factory.
- *
- * Kept separate from the server bootstrap (`index.ts`) so that the app can be
- * instantiated in integration tests without binding to a TCP port.
+ * Express application factory. Kept apart from `index.ts` so integration
+ * tests can build the app without binding a port.
  */
 import cors from "cors";
 import express, { type Express } from "express";
@@ -16,11 +14,7 @@ import { statsRouter } from "./modules/stats/stats.routes.js";
 import { apiIndexRouter } from "./routes/api-index.routes.js";
 import { healthRouter } from "./routes/health.routes.js";
 
-/**
- * Creates and configures the Express application.
- *
- * @returns A ready-to-listen Express instance.
- */
+/** Builds the Express app with all routers and error handlers mounted. */
 export function createApp(): Express {
   const app = express();
 

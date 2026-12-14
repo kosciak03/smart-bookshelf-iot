@@ -56,9 +56,7 @@ export interface OpenLibraryProviderOptions {
 /**
  * Maps an Open Library record to normalized metadata.
  *
- * @param record - Parsed record.
- * @param isbn - Requested ISBN-13.
- * @returns Metadata, or `null` when the record has no title.
+ * @returns `null` when the record has no title.
  */
 export function mapOpenLibraryRecord(record: OpenLibraryRecord, isbn: string): BookMetadata | null {
   const title = cleanText(record.subtitle ? `${record.title ?? ""}: ${record.subtitle}` : record.title, MAX_TITLE_LENGTH);
@@ -85,9 +83,6 @@ export function mapOpenLibraryRecord(record: OpenLibraryRecord, isbn: string): B
 export class OpenLibraryProvider implements MetadataProvider {
   readonly name = "open-library" as const;
 
-  /**
-   * @param options - Request timeout.
-   */
   constructor(private readonly options: OpenLibraryProviderOptions) {}
 
   /** @inheritDoc */

@@ -47,8 +47,8 @@ function cameraErrorMessage(error: unknown): MessageKey {
 }
 
 /**
- * Renders the scanner dialog. The camera starts when the dialog opens and is
- * released when it closes.
+ * Scanner dialog. The camera starts when it opens and is released when it
+ * closes.
  */
 export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
   const scannerRef = useRef<Html5Qrcode | null>(null)
@@ -95,7 +95,6 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
     }
   }, [onDetected])
 
-  // Close on Escape.
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
     window.addEventListener('keydown', handleKey)
@@ -121,7 +120,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={t('scanner.dialog')}>
-      <div className="w-full max-w-md space-y-4 rounded-[var(--radius-ui)] bg-surface p-5">
+      <div className="w-full max-w-md space-y-4 rounded-ui bg-surface p-5">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 em text-lg">
             <Camera className="h-5 w-5" aria-hidden="true" />
@@ -132,7 +131,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
           </button>
         </div>
 
-        <div id={SCANNER_ELEMENT_ID} className="min-h-12 overflow-hidden rounded-[var(--radius-ui)] bg-black" />
+        <div id={SCANNER_ELEMENT_ID} className="min-h-12 overflow-hidden rounded-ui bg-black" />
 
         {cameraActive && !cameraError && (
           <p className="text-[15px] text-muted">{t('scanner.point')}</p>
@@ -144,7 +143,7 @@ export function BarcodeScanner({ onDetected, onClose }: BarcodeScannerProps) {
           </p>
         )}
 
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-ui)] border border-line px-4 py-2 text-[15px] hover:bg-raised">
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-ui border border-line px-4 py-2 text-[15px] hover:bg-raised">
           <ImageUp className="h-4 w-4" aria-hidden="true" />
           {t('scanner.photo')}
           <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(event) => void handleFile(event)} />

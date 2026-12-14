@@ -1,7 +1,7 @@
 /**
  * @packageDocumentation
- * Health-check endpoint used by Docker, the frontend status indicator and
- * manual diagnostics.
+ * `GET /api/health`, used by the Docker healthcheck and the frontend status
+ * indicator.
  */
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
@@ -27,7 +27,7 @@ export interface HealthResponse {
 }
 
 /**
- * Executes a trivial query (`SELECT 1`) to verify the database connection.
+ * Runs `SELECT 1` against the database.
  *
  * @returns Round-trip latency in milliseconds.
  * @throws When the query fails or exceeds {@link DB_PROBE_TIMEOUT_MS}.
@@ -49,11 +49,7 @@ async function probeDatabase(): Promise<number> {
 /** Router exposing `GET /health` (mounted under `/api`). */
 export const healthRouter: Router = Router();
 
-/**
- * `GET /api/health` — reports service and database status.
- *
- * Responds with HTTP 200 when the database is reachable and HTTP 503 otherwise.
- */
+/** 200 when the database answers, 503 otherwise (body is the same shape). */
 healthRouter.get("/health", async (_req, res) => {
   let database: DependencyStatus = "up";
   let databaseLatencyMs: number | null = null;

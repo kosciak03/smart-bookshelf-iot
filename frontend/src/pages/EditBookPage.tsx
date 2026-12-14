@@ -2,17 +2,15 @@
  * @packageDocumentation
  * Edit view (`/books/:id/edit`) for the descriptive fields of a book.
  */
-import { ArrowLeft } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { BookForm } from '../components/BookForm'
+import { BackLink } from '../components/BackLink'
 import { ErrorMessage, Spinner } from '../components/Feedback'
 import { useBook, useUpdateBook } from '../hooks/useBooks'
 import { useI18n } from '../i18n/core'
 import { bookToFormValues, formValuesToPatch, type BookFormValues } from '../lib/book-form'
 
-/**
- * Renders the edit form; only changed fields are sent to the API.
- */
+/** Edit form; only changed fields are sent to the API. */
 export function EditBookPage() {
   const { t } = useI18n()
   const { id = '' } = useParams()
@@ -34,13 +32,10 @@ export function EditBookPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link to={`/books/${id}`} className="inline-flex items-center gap-1 text-[15px] text-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        {t('edit.back')}
-      </Link>
+      <BackLink to={`/books/${id}`} label={t('edit.back')} />
       <h1 className="em text-3xl">{t('edit.title', { title: book.title })}</h1>
       {update.error && update.error.details.length === 0 && <ErrorMessage error={update.error} />}
-      <div className="rounded-[var(--radius-ui)] border border-line bg-surface p-6 ">
+      <div className="rounded-ui border border-line bg-surface p-6 ">
         <BookForm
           initialValues={bookToFormValues(book)}
           onSubmit={handleSubmit}

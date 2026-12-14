@@ -9,11 +9,15 @@
  * - Themes: light and dark tokens; `.dark` on <html> is set from the user's
  *   choice (Auto / Light / Dark, see src/lib/theme.ts).
  */
-@import "@fontsource/alegreya-sans/400.css";
-@import "@fontsource/alegreya-sans/500.css";
-@import "@fontsource/alegreya-sans/700.css";
-@import "@fontsource/alegreya-sans/500-italic.css";
-@import "@fontsource/alegreya-sans/700-italic.css";
+/* Only the Latin and Latin Extended (Polish) subsets of the weights in use. */
+@import "@fontsource/alegreya-sans/latin-400.css";
+@import "@fontsource/alegreya-sans/latin-ext-400.css";
+@import "@fontsource/alegreya-sans/latin-500.css";
+@import "@fontsource/alegreya-sans/latin-ext-500.css";
+@import "@fontsource/alegreya-sans/latin-700.css";
+@import "@fontsource/alegreya-sans/latin-ext-700.css";
+@import "@fontsource/alegreya-sans/latin-700-italic.css";
+@import "@fontsource/alegreya-sans/latin-ext-700-italic.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -37,7 +41,6 @@
   --sb-danger: #b42318;
   --sb-danger-soft: #fdecea;
   --sb-warn: #8a5a00;
-  --sb-warn-soft: #fbf1dc;
   --sb-locate: #0091ea;
   --sb-locate-soft: #e6f4fd;
   --sb-locate-ink: #035a93;
@@ -65,7 +68,6 @@
   --sb-danger: #ff8a80;
   --sb-danger-soft: #3a1a17;
   --sb-warn: #f0b85a;
-  --sb-warn-soft: #33260f;
   --sb-locate-soft: #06263a;
   --sb-locate-ink: #7ccbff;
   --sb-cover-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
@@ -91,7 +93,6 @@
   --color-danger: var(--sb-danger);
   --color-danger-soft: var(--sb-danger-soft);
   --color-warn: var(--sb-warn);
-  --color-warn-soft: var(--sb-warn-soft);
   --color-locate: var(--sb-locate);
   --color-locate-soft: var(--sb-locate-soft);
   --color-locate-ink: var(--sb-locate-ink);

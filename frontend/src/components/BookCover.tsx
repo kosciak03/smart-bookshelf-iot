@@ -17,11 +17,7 @@ const PLACEHOLDER_COLOURS: ReadonlyArray<readonly [string, string]> = [
   ['#3D3D52', '#ECECF4'],
 ]
 
-/**
- * Picks a stable placeholder colour pair for a title.
- *
- * @param title - Book title.
- */
+/** Picks a stable placeholder colour pair for a title. */
 function placeholderColours(title: string): readonly [string, string] {
   let hash = 0
   for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
@@ -46,9 +42,7 @@ const PLACEHOLDER_TEXT = {
   lg: ['text-[13px] md:text-2xl', 'text-[10px] md:text-sm'],
 } as const
 
-/**
- * Renders a 2:3 book cover.
- */
+/** 2:3 book cover; falls back to the placeholder when there is no image. */
 export function BookCover({ title, author, coverUrl, className = 'w-full', size = 'sm' }: BookCoverProps) {
   const { t } = useI18n()
   const [failed, setFailed] = useState(false)

@@ -19,7 +19,6 @@ const MONTHS = Array.from({ length: 12 }, (_, index) => new Date(Date.UTC(2026, 
  * A small number tile.
  *
  * @param props.label - Sentence-case label.
- * @param props.value - Displayed value.
  * @param props.to - Optional link to the matching library view.
  */
 function StatTile({ label, value, to }: { label: string; value: string; to?: string }) {
@@ -29,7 +28,7 @@ function StatTile({ label, value, to }: { label: string; value: string; to?: str
       <div className="mt-1 text-2xl font-semibold text-ink">{value}</div>
     </>
   )
-  const classes = 'block rounded-[var(--radius-ui)] border border-line bg-surface p-4 '
+  const classes = 'block rounded-ui border border-line bg-surface p-4 '
   return to ? (
     <Link to={to} className={`${classes} hover:border-accent`}>
       {body}
@@ -39,9 +38,7 @@ function StatTile({ label, value, to }: { label: string; value: string; to?: str
   )
 }
 
-/**
- * Renders the statistics page.
- */
+/** Renders the statistics page. */
 export function StatsPage() {
   const { t, locale, formatNumber } = useI18n()
   const [search, setSearch] = useSearchParams()
@@ -92,7 +89,7 @@ export function StatsPage() {
           <select
             value={stats.year.year}
             onChange={(event) => setSearch({ year: event.target.value })}
-            className="rounded-[var(--radius-ui)] border border-line bg-surface px-2 py-1.5 text-[15px]"
+            className="rounded-ui border border-line bg-surface px-2 py-1.5 text-[15px]"
           >
             {stats.year.availableYears.map((value) => (
               <option key={value} value={value}>
@@ -104,7 +101,7 @@ export function StatsPage() {
       </div>
 
       {/* Headline: the one hero number of the page. */}
-      <section className="rounded-[var(--radius-ui)] border border-line bg-surface p-6 ">
+      <section className="rounded-ui border border-line bg-surface p-6 ">
         <p className="text-[15px] text-muted">{t('stats.finishedIn', { year: String(stats.year.year) })}</p>
         <p className="text-5xl font-semibold text-ink">{stats.year.booksFinished}</p>
         <p className="mt-1 text-[15px] text-muted">{t('stats.pagesFinished', { count: stats.year.pagesFinished })}</p>
@@ -137,7 +134,7 @@ export function StatsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <section className="rounded-[var(--radius-ui)] border border-line bg-surface p-5 ">
+        <section className="rounded-ui border border-line bg-surface p-5 ">
           <h2 className="mb-4 font-semibold text-ink">{t('stats.reading')}</h2>
           {stats.currentlyReading.length === 0 ? (
             <p className="text-[15px] text-muted">{t('stats.nothingReading')}</p>
@@ -161,7 +158,7 @@ export function StatsPage() {
           )}
         </section>
 
-        <section className="space-y-5 rounded-[var(--radius-ui)] border border-line bg-surface p-5 ">
+        <section className="space-y-5 rounded-ui border border-line bg-surface p-5 ">
           <div>
             <h2 className="mb-2 font-semibold text-ink">{t('stats.smartShelf')}</h2>
             <dl className="grid grid-cols-[1fr_auto] gap-y-1 text-[15px] tabular-nums">

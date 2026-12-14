@@ -29,8 +29,6 @@ export const bookKeys = {
 /**
  * Loads a page of books. The previous page stays visible while the next one
  * loads, so changing a filter does not make the grid flicker.
- *
- * @param params - Search, filters, sorting and pagination.
  */
 export function useBookList(params: ListBooksParams) {
   return useQuery({
@@ -40,11 +38,7 @@ export function useBookList(params: ListBooksParams) {
   })
 }
 
-/**
- * Loads a single book.
- *
- * @param id - Book id.
- */
+/** Loads a single book. */
 export function useBook(id: string) {
   return useQuery({ queryKey: bookKeys.detail(id), queryFn: ({ signal }) => getBook(id, signal) })
 }
@@ -64,9 +58,7 @@ export function useIsbnLookup(isbn: string | null) {
   })
 }
 
-/**
- * Returns a callback that stores a book in the cache and invalidates the lists.
- */
+/** Returns a callback that stores a book in the cache and invalidates the lists. */
 function useBookCacheUpdater() {
   const queryClient = useQueryClient()
   return (book: Book) => {
@@ -88,11 +80,7 @@ export function useImportBook() {
   return useMutation<Book, ApiError, BookInput & { isbn: string }>({ mutationFn: importBook, onSuccess })
 }
 
-/**
- * Updates a book.
- *
- * @param id - Book id.
- */
+/** Updates a book. */
 export function useUpdateBook(id: string) {
   const onSuccess = useBookCacheUpdater()
   return useMutation<Book, ApiError, BookInput>({ mutationFn: (patch) => updateBook(id, patch), onSuccess })

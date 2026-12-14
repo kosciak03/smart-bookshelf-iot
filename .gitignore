@@ -4,6 +4,7 @@ dist/
 build/
 .pio/
 .vite/
+*.tsbuildinfo
 
 # Environment & secrets
 .env

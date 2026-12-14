@@ -17,9 +17,7 @@ const queryClient = new QueryClient({
 /** Browser router created once for the whole application. */
 const router = createBrowserRouter(routes)
 
-/**
- * Renders the application.
- */
+/** Renders the application. */
 export default function App() {
   return (
     <I18nProvider>

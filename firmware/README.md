@@ -90,3 +90,12 @@ docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh -c \
   "apt-get update -qq && apt-get install -y -qq g++ && pip install -q platformio && \
    cp -r /src /fw && cd /fw && rm -rf .pio && pio test -e native"
 ```
+
+## API documentation
+
+All modules carry Doxygen comments. To generate the HTML reference, run
+from the repository root (output: `docs/doxygen/html/index.html`, ignored by git):
+
+```sh
+doxygen docs/doxygen/Doxyfile
+```

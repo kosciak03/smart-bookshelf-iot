@@ -26,7 +26,6 @@ export type ApiHandler = (request: RecordedRequest) => [number, unknown] | undef
  * Replaces `fetch` with a mock that answers through `handler` and records
  * every request. `/api/health` always answers "ok".
  *
- * @param handler - Response factory.
  * @returns The list of recorded requests (filled as the app calls the API).
  */
 export function mockApi(handler: ApiHandler): RecordedRequest[] {
@@ -74,11 +73,7 @@ export function renderApp(path = '/', language: Language = 'en') {
   return { ...utils, router }
 }
 
-/**
- * Builds a book with sensible defaults.
- *
- * @param overrides - Fields to change.
- */
+/** Builds a book with sensible defaults. */
 export function makeBook(overrides: Partial<Book> = {}): Book {
   return {
     id: '00000000-0000-4000-8000-000000000001',
@@ -106,20 +101,12 @@ export function makeBook(overrides: Partial<Book> = {}): Book {
   }
 }
 
-/**
- * Builds a list response.
- *
- * @param books - Books of the page.
- */
+/** Builds a single-page list response. */
 export function page(books: Book[]) {
   return { data: books, meta: { page: 1, pageSize: 24, total: books.length, totalPages: books.length > 0 ? 1 : 0 } }
 }
 
-/**
- * Builds a shelf state with the given slots (11 white/off LEDs by default).
- *
- * @param slots - Slots of shelf 1.
- */
+/** Builds the state of shelf 1 with the given slots (11 white/off LEDs by default). */
 export function makeShelf(slots: ShelfSlot[]): ShelfState {
   return {
     shelfNumber: 1,
@@ -139,7 +126,6 @@ export function makeShelf(slots: ShelfSlot[]): ShelfState {
  * Builds a shelf slot.
  *
  * @param slotNumber - Slot number (1-based).
- * @param overrides - Fields to change.
  */
 export function makeSlot(slotNumber: number, overrides: Partial<ShelfSlot> = {}): ShelfSlot {
   return {

@@ -11,12 +11,7 @@ import { detectLanguage, LANGUAGE_STORAGE_KEY, translate } from './core'
 import { en } from './messages/en'
 import { pl } from './messages/pl'
 
-/**
- * Lists every leaf path of a message tree.
- *
- * @param tree - Messages.
- * @param prefix - Path of the current node.
- */
+/** Lists every leaf path of a message tree. */
 function leafPaths(tree: object, prefix = ''): string[] {
   return Object.entries(tree).flatMap(([key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key

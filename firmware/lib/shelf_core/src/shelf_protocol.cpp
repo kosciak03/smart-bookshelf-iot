@@ -1,6 +1,6 @@
 /**
  * @file shelf_protocol.cpp
- * @brief Implementation of the MQTT protocol helpers.
+ * @brief MQTT topic, payload and LED frame helpers.
  */
 #include "shelf_protocol.h"
 

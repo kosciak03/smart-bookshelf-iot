@@ -2,8 +2,7 @@
  * @file main.cpp
  * @brief Smart Bookshelf firmware: ties the sensors, the LED strip and the MQTT link together.
  *
- * Everything runs from `loop()` as non-blocking state machines driven by
- * `millis()`; no module calls `delay()`.
+ * Every module is a non-blocking `millis()` state machine ticked from `loop()`.
  *
  * Serial console (115200 baud, commands end with Enter):
  * - `help`     list of commands,
@@ -49,24 +48,16 @@ void onFsrChange(uint8_t channel, bool occupied, uint16_t raw) {
   shelfLink.publishFsr(channel, occupied, raw);
 }
 
-/**
- * @brief Publishes a tag read and logs it.
- * @param uidHex Tag UID.
- */
+/** @brief Publishes a tag read and logs it. */
 void onTag(const char* uidHex) {
   Serial.printf("[rfid] tag %s%s\n", uidHex, shelfLink.online() ? "" : " (offline, not sent)");
   shelfLink.publishRfid(uidHex);
 }
 
-/**
- * @brief Shows a frame received from the server.
- * @param frame LED frame.
- */
+/** @brief Shows a frame received from the server. */
 void onLedFrame(const shelf::LedFrame& frame) { leds.setFrame(frame); }
 
-/**
- * @brief After (re)connecting, sends the state of every FSR channel so the server can resynchronise.
- */
+/** @brief After (re)connecting, resends every FSR state so the server can resynchronise. */
 void onConnected() {
   if (!fsrs.ready()) return;  // Not sampled yet; changes are reported as they come.
   for (uint8_t channel = 0; channel < config::kFsrCount; ++channel) {

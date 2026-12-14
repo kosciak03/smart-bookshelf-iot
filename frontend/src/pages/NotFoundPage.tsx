@@ -6,9 +6,7 @@ import { Link } from 'react-router'
 import { EmptyState } from '../components/Feedback'
 import { useI18n } from '../i18n/core'
 
-/**
- * Renders the "page not found" message.
- */
+/** Renders the "page not found" message. */
 export function NotFoundPage() {
   const { t } = useI18n()
   return (

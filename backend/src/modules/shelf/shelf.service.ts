@@ -1,8 +1,8 @@
 /**
  * @packageDocumentation
- * Smart shelf logic: reacts to sensor messages from the ESP32 (FSR, RFID,
- * status), keeps book locations and slot states in the database, records
- * shelf events and drives the LED strip.
+ * Smart shelf logic: handles ESP32 messages (FSR, RFID, status), keeps book
+ * locations and slot states in the database, logs shelf events and drives the
+ * LED strip.
  *
  * **Scenarios**
  * - *Put a book back*: the user scans the book's RFID tag → its slot blinks
@@ -10,21 +10,23 @@
  *   slot confirms (short solid green, book `ON_SHELF`); placing it in another
  *   slot records `MISPLACED` and blinks that slot red until the book is taken
  *   out again.
- * - *Find a book*: `locateBook()` / `locateSlot()` blink the slot blue until the book is taken
- *   out or the highlight times out.
+ * - *Find a book*: `locateBook()` / `locateSlot()` blink the slot blue until
+ *   the book is taken out or the highlight times out.
  * - *Take a book*: the FSR reports the slot empty → book `OFF_SHELF`.
  * - *Unknown tag*: the UID is kept as a pending tag so the user can link it to
  *   a book in the web app.
  *
- * Every inbound message and API action runs through one promise queue, so
- * state changes never interleave.
+ * Every inbound message and API action runs through one promise queue. The
+ * handlers read, decide and write across several awaits, so two FSR readings
+ * (or a reading and a REST call) must not interleave.
  */
 import { EventEmitter } from "node:events";
 import type { Prisma, ShelfEventType } from "@prisma/client";
 import { env } from "../../config/env.js";
-import { ConflictError, NotFoundError, ValidationError } from "../../lib/http-errors.js";
+import { ConflictError, NotFoundError } from "../../lib/http-errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { bookInclude, type BookDto } from "../books/book.service.js";
+import { assertSlotAvailable } from "./slot-availability.js";
 import {
   buildLedFrame,
   deviceStatusSchema,
@@ -119,9 +121,7 @@ export interface ShelfChange {
 /** Active highlights of one slot: reason → expiry time (ms) or `null` (until cleared). */
 type SlotHighlights = Map<HighlightReason, number | null>;
 
-/**
- * Smart shelf service. One instance serves all shelves.
- */
+/** Smart shelf service; one instance serves all shelves. */
 export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   private publisher: ShelfPublisher | null = null;
   private readonly highlights = new Map<string, SlotHighlights>();
@@ -133,15 +133,15 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   private pendingTag: (PendingTag & { expiresAt: number }) | null = null;
   private queue: Promise<unknown> = Promise.resolve();
 
-  /**
-   * @param config - Timing and topic parameters.
-   * @param now - Clock (injected in tests).
-   */
+  /** @param now - Clock in ms, injectable for tests. */
   constructor(
     private readonly config: ShelfConfig,
     private readonly now: () => number = Date.now,
   ) {
     super();
+    // Every open browser tab adds one listener through the SSE stream, so the
+    // default limit of 10 would print a false "memory leak" warning.
+    this.setMaxListeners(0);
   }
 
   /** Sets (or removes) the MQTT publisher. */
@@ -154,7 +154,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
     return this.publisher !== null;
   }
 
-  /** Clears all in-memory state (tests and broker reconnects). */
+  /** Clears all in-memory state (used by the tests between cases). */
   reset(): void {
     this.highlights.clear();
     this.devices.clear();
@@ -164,12 +164,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
     this.pendingTag = null;
   }
 
-  /**
-   * Runs a task after all previously queued tasks.
-   *
-   * @param task - State-changing operation.
-   * @returns The task result.
-   */
+  /** Runs a task after all queued ones; a rejected task does not block the queue. */
   private enqueue<T>(task: () => Promise<T>): Promise<T> {
     const result = this.queue.then(task);
     this.queue = result.catch(() => undefined);
@@ -182,10 +177,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
 
   /**
    * Handles a message from the broker. Invalid topics or payloads are logged
-   * and ignored (a misbehaving device must not crash the server).
-   *
-   * @param topic - MQTT topic.
-   * @param payload - Raw payload.
+   * and ignored: a misbehaving device must not crash the server.
    */
   handleMessage(topic: string, payload: Buffer | string): Promise<void> {
     return this.enqueue(async () => {
@@ -359,8 +351,6 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   /**
    * Lights the slot of a book so the user can find it.
    *
-   * @param bookId - Book id.
-   * @returns The lit slot.
    * @throws {@link NotFoundError} for an unknown book; {@link ConflictError} when it has no slot.
    */
   locateBook(bookId: string): Promise<LocatedSlot> {
@@ -376,11 +366,8 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   }
 
   /**
-   * Lights a slot directly (also an empty one), e.g. from the shelf strip in
-   * the web app.
+   * Lights a slot directly, even an empty one (the shelf strip in the web app).
    *
-   * @param slotId - Slot id.
-   * @returns The lit slot and when the light switches itself off.
    * @throws {@link NotFoundError} for an unknown slot.
    */
   locateSlot(slotId: string): Promise<LocatedSlot> {
@@ -397,7 +384,6 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   /**
    * Switches off the LOCATE light of a slot before its timeout.
    *
-   * @param slotId - Slot id.
    * @throws {@link NotFoundError} for an unknown slot.
    */
   stopLocate(slotId: string): Promise<void> {
@@ -432,11 +418,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
     return { id: slot.id, shelfNumber: slot.shelfNumber, slotNumber: slot.slotNumber, until: new Date(until) };
   }
 
-  /**
-   * Switches off every highlight of a shelf and forgets the expected book.
-   *
-   * @param shelfNumber - Shelf number.
-   */
+  /** Switches off every highlight of a shelf and forgets the expected book. */
   clearHighlights(shelfNumber: number): Promise<void> {
     return this.enqueue(async () => {
       const slots = await prisma.shelfSlot.findMany({ where: { shelfNumber }, select: { id: true } });
@@ -456,9 +438,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   /**
    * Assigns a book to a shelf slot or removes the assignment.
    *
-   * @param bookId - Book id.
-   * @param slotId - Slot id, or `null` to unassign.
-   * @returns The updated book.
+   * @param slotId - `null` unassigns the book.
    */
   assignSlot(bookId: string, slotId: string | null): Promise<BookDto> {
     return this.enqueue(async () => {
@@ -475,13 +455,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
         return updated;
       }
 
-      const slot = await prisma.shelfSlot.findUnique({ where: { id: slotId }, include: { book: { select: { id: true } } } });
-      if (slot === null) {
-        throw new ValidationError("Invalid request body", [{ path: "body.slotId", message: `Shelf slot '${slotId}' does not exist` }]);
-      }
-      if (slot.book !== null && slot.book.id !== bookId) {
-        throw new ConflictError("SLOT_CONFLICT", `Shelf slot ${slot.slotNumber} is already assigned to another book`);
-      }
+      const slot = await assertSlotAvailable(slotId, bookId);
       const updated = await prisma.book.update({
         where: { id: bookId },
         // An occupied slot most likely already holds this book.
@@ -495,12 +469,9 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   }
 
   /**
-   * Links an RFID tag to a book (or removes the link). A duplicate UID is
-   * rejected by the database and reported as `RFID_CONFLICT`.
-   *
-   * @param bookId - Book id.
-   * @param uid - Normalized tag UID, or `null`.
-   * @returns The updated book.
+   * Links an RFID tag to a book, or unlinks it with `null`. A duplicate UID
+   * hits the unique index and is reported as `RFID_CONFLICT`. Linking the
+   * pending tag clears it.
    */
   assignRfid(bookId: string, uid: string | null): Promise<BookDto> {
     return this.enqueue(async () => {
@@ -531,10 +502,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   // Timers
   // ---------------------------------------------------------------------------
 
-  /**
-   * Removes expired highlights, expectations and pending tags. Called
-   * periodically (every second) by the server.
-   */
+  /** Removes expired highlights, expectations and pending tags. `index.ts` calls it every second. */
   expire(): Promise<void> {
     return this.enqueue(async () => {
       const now = this.now();
@@ -576,8 +544,8 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   // ---------------------------------------------------------------------------
 
   /**
-   * Publishes the LED frames of every shelf (after the broker connection is
-   * established, as retained messages may have been lost).
+   * Publishes the LED frames of every shelf. Called on each broker connect,
+   * since retained messages may have been lost meanwhile.
    */
   republishAll(): Promise<void> {
     return this.enqueue(async () => {
@@ -587,10 +555,9 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   }
 
   /**
-   * Computes the LED frame of a shelf, keeps `ShelfSlot.isHighlighted` in sync
-   * and publishes the frame when it changed.
+   * Computes the LED frame of a shelf, syncs `ShelfSlot.isHighlighted` and
+   * publishes the frame if it changed.
    *
-   * @param shelfNumber - Shelf number.
    * @param force - Publish even when the frame is unchanged.
    */
   private async publishLeds(shelfNumber: number, force = false): Promise<void> {
@@ -607,23 +574,28 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
       where: { shelfNumber },
       select: { id: true, ledStartIdx: true, ledEndIdx: true, isHighlighted: true },
     });
-    for (const slot of slots) {
-      const lit = (this.highlights.get(slot.id)?.size ?? 0) > 0;
-      if (slot.isHighlighted !== lit) {
-        await prisma.shelfSlot.update({ where: { id: slot.id }, data: { isHighlighted: lit } });
-      }
+    // At most two writes, and none when nothing changed (the common case).
+    const isLit = (id: string) => (this.highlights.get(id)?.size ?? 0) > 0;
+    const switchedOn = slots.filter((slot) => !slot.isHighlighted && isLit(slot.id)).map((slot) => slot.id);
+    const switchedOff = slots.filter((slot) => slot.isHighlighted && !isLit(slot.id)).map((slot) => slot.id);
+    if (switchedOn.length > 0) {
+      await prisma.shelfSlot.updateMany({ where: { id: { in: switchedOn } }, data: { isHighlighted: true } });
     }
+    if (switchedOff.length > 0) {
+      await prisma.shelfSlot.updateMany({ where: { id: { in: switchedOff } }, data: { isHighlighted: false } });
+    }
+    return this.buildFrame(slots);
+  }
+
+  /** LED frame of a shelf from its slots and the active highlights. */
+  private buildFrame(slots: ReadonlyArray<{ id: string; ledStartIdx: number; ledEndIdx: number }>): LedFrame {
     return buildLedFrame(
       this.config.ledCount,
       slots.map((slot) => ({ ...slot, highlights: new Set(this.highlights.get(slot.id)?.keys() ?? []) })),
     );
   }
 
-  /**
-   * Returns the full state of a shelf for the web app.
-   *
-   * @param shelfNumber - Shelf number.
-   */
+  /** Full state of a shelf for the web app. */
   async getShelfState(shelfNumber: number): Promise<ShelfState> {
     const slots = await prisma.shelfSlot.findMany({
       where: { shelfNumber },
@@ -647,10 +619,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
         ...this.strongestHighlight(slot.id),
         book: slot.book,
       })),
-      leds: buildLedFrame(
-        this.config.ledCount,
-        slots.map((slot) => ({ ...slot, highlights: new Set(this.highlights.get(slot.id)?.keys() ?? []) })),
-      ),
+      leds: this.buildFrame(slots),
       pendingTag: this.pendingTag && this.pendingTag.expiresAt > this.now() ? this.withoutExpiry(this.pendingTag) : null,
       expected: expected ? { bookId: expected.bookId, slotId: expected.slotId, until: new Date(expected.until) } : null,
     };
@@ -718,7 +687,7 @@ export class ShelfService extends EventEmitter<{ change: [ShelfChange] }> {
   }
 }
 
-/** Shelf service of the application (configured from the environment). */
+/** Application-wide shelf service, configured from the environment. */
 export const shelfService = new ShelfService({
   topicPrefix: env.MQTT_TOPIC_PREFIX,
   ledCount: env.SHELF_LED_COUNT,

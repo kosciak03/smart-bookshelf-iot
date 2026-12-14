@@ -76,18 +76,14 @@ export const TOP_TAGS_LIMIT = 8;
 /** Number of books returned in `currentlyReading`. */
 export const CURRENTLY_READING_LIMIT = 6;
 
-/**
- * Returns the current calendar year in the owner's time zone.
- *
- * @param now - Current time.
- */
+/** Current calendar year in `APP_TIMEZONE`. */
 export function currentYear(now: Date = new Date()): number {
   return Number(new Intl.DateTimeFormat("en", { timeZone: env.APP_TIMEZONE, year: "numeric" }).format(now));
 }
 
 /**
- * SQL expression converting the UTC `finishedAt` column into local time.
- * Prisma stores `DateTime` as `timestamp without time zone` in UTC.
+ * `finishedAt` in local time. Prisma stores `DateTime` as UTC in a
+ * `timestamp without time zone`, hence the double `AT TIME ZONE`.
  */
 const localFinishedAt = Prisma.sql`("finishedAt" AT TIME ZONE 'UTC' AT TIME ZONE ${env.APP_TIMEZONE})`;
 
@@ -95,7 +91,6 @@ const localFinishedAt = Prisma.sql`("finishedAt" AT TIME ZONE 'UTC' AT TIME ZONE
  * Computes the library statistics.
  *
  * @param year - Calendar year of the monthly breakdown.
- * @returns The statistics.
  */
 export async function getLibraryStats(year: number): Promise<LibraryStats> {
   const [byStatus, byLocation, pages, ratingGroups, ratingAverage, monthly, years, reading, tags] = await Promise.all([

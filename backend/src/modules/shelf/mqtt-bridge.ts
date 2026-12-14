@@ -18,12 +18,10 @@ export interface MqttBridge {
 }
 
 /**
- * Connects to the broker and wires it to the shelf service.
+ * Connects to the broker and wires it to the shelf service. Every (re)connect
+ * resubscribes (the session is clean) and republishes the current LED frames.
  *
  * @param url - Broker URL, e.g. `mqtt://mosquitto:1883`.
- * @param prefix - Topic prefix.
- * @param service - Shelf service receiving the messages.
- * @returns A handle to stop the bridge.
  */
 export function startMqttBridge(url: string, prefix: string, service: ShelfService): MqttBridge {
   const client: MqttClient = connect(url, {

@@ -1,8 +1,8 @@
 /**
  * @packageDocumentation
- * `GET /api/stats` — reading statistics of the library.
+ * `GET /api/stats`: reading statistics of the library.
  *
- * Query: `year` (optional, 1900–2100) — year of the monthly breakdown;
+ * Query: `year` (optional, 1900–2100): year of the monthly breakdown;
  * defaults to the current year in `APP_TIMEZONE`.
  *
  * Response: 200 `{ data: LibraryStats }` (see `stats.service.ts`).

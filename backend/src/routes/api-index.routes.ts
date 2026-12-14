@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * `GET /api` — API entry point listing the available endpoints.
+ * `GET /api`: API entry point listing the available endpoints.
  */
 import { readFileSync } from "node:fs";
 import { Router } from "express";

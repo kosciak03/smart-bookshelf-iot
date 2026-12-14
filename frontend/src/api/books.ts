@@ -100,35 +100,18 @@ export interface BookMetadata {
   source: 'google-books' | 'open-library'
 }
 
-/**
- * Lists books.
- *
- * @param params - Search, filters, sorting and pagination.
- * @param signal - Abort signal.
- * @returns A page of books.
- */
+/** Lists one page of books matching the search, filters and sorting. */
 export function listBooks(params: ListBooksParams, signal?: AbortSignal): Promise<{ data: Book[]; meta: PageMeta }> {
   return apiRequest('/books', { query: { ...params }, ...(signal ? { signal } : {}) })
 }
 
-/**
- * Fetches one book.
- *
- * @param id - Book id.
- * @param signal - Abort signal.
- * @returns The book.
- */
+/** Fetches one book. */
 export async function getBook(id: string, signal?: AbortSignal): Promise<Book> {
   const response = await apiRequest<{ data: Book }>(`/books/${id}`, signal ? { signal } : {})
   return response.data
 }
 
-/**
- * Creates a book from manually entered data.
- *
- * @param input - Book fields (`title` and `author` required).
- * @returns The created book.
- */
+/** Creates a book from manually entered data; `title` and `author` are required. */
 export async function createBook(input: BookInput): Promise<Book> {
   return (await apiRequest<{ data: Book }>('/books', { method: 'POST', body: input })).data
 }
@@ -136,29 +119,19 @@ export async function createBook(input: BookInput): Promise<Book> {
 /**
  * Updates a book partially.
  *
- * @param id - Book id.
  * @param patch - Fields to change (`null` clears a field).
- * @returns The updated book (with values derived by the reading rules).
+ * @returns The updated book, including values derived by the backend's reading rules.
  */
 export async function updateBook(id: string, patch: BookInput): Promise<Book> {
   return (await apiRequest<{ data: Book }>(`/books/${id}`, { method: 'PATCH', body: patch })).data
 }
 
-/**
- * Deletes a book.
- *
- * @param id - Book id.
- */
+/** Deletes a book. */
 export async function deleteBook(id: string): Promise<void> {
   await apiRequest<void>(`/books/${id}`, { method: 'DELETE' })
 }
 
-/**
- * Creates a book from ISBN metadata, optionally overriding fetched fields.
- *
- * @param input - ISBN plus overrides.
- * @returns The created book.
- */
+/** Creates a book from ISBN metadata; other fields in `input` override the fetched ones. */
 export async function importBook(input: BookInput & { isbn: string }): Promise<Book> {
   return (await apiRequest<{ data: Book }>('/books/import', { method: 'POST', body: input })).data
 }
@@ -167,8 +140,6 @@ export async function importBook(input: BookInput & { isbn: string }): Promise<B
  * Looks up book metadata by ISBN without saving anything.
  *
  * @param isbn - ISBN-10 or ISBN-13 (hyphens allowed).
- * @param signal - Abort signal.
- * @returns The metadata found.
  */
 export async function lookupIsbn(isbn: string, signal?: AbortSignal): Promise<BookMetadata> {
   const response = await apiRequest<{ data: BookMetadata }>(

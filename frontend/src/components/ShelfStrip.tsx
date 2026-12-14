@@ -11,14 +11,12 @@ import type { LedPixel, ShelfSlot, ShelfState } from '../api/shelf'
 import { locateSecondsLeft, useLocateSlot, useNow, useShelf, useStopLocate } from '../hooks/useShelf'
 import { useI18n, type I18n } from '../i18n/core'
 import { BookCover } from './BookCover'
-import { errorMessage } from './Feedback'
+import { InlineError } from './Feedback'
 
 /**
  * Text describing a slot's state.
  *
- * @param slot - Slot.
  * @param secondsLeft - Countdown of a LOCATE light, if blinking.
- * @param t - Translation function.
  */
 export function slotStateText(slot: ShelfSlot, secondsLeft: number | null, t: I18n['t']): string {
   switch (slot.highlight) {
@@ -47,7 +45,6 @@ const HIGHLIGHT_BORDERS: Record<NonNullable<ShelfSlot['highlight']>, string> = {
 /**
  * One LED of the strip.
  *
- * @param props.pixel - LED colour and effect.
  * @param props.isWall - Whether this LED separates slots.
  */
 function Led({ pixel, isWall }: { pixel: LedPixel | undefined; isWall: boolean }) {
@@ -62,9 +59,7 @@ function Led({ pixel, isWall }: { pixel: LedPixel | undefined; isWall: boolean }
   )
 }
 
-/**
- * Renders the shelf strip (nothing when the shelf has no slots configured).
- */
+/** Renders the shelf strip, or nothing when the shelf has no slots configured. */
 export function ShelfStrip() {
   const { data: shelf } = useShelf()
   const anyBlinking = shelf?.slots.some((slot) => slot.highlight === 'LOCATE') ?? false
@@ -84,12 +79,9 @@ interface ShelfStripViewProps {
   error: unknown
 }
 
-/**
- * Presentational part of {@link ShelfStrip}.
- */
+/** Presentational part of {@link ShelfStrip}. */
 function ShelfStripView({ shelf, now, onToggle, error }: ShelfStripViewProps) {
-  const i18n = useI18n()
-  const { t } = i18n
+  const { t } = useI18n()
   const slots = [...shelf.slots].sort((a, b) => a.slotNumber - b.slotNumber)
   const occupied = slots.filter((slot) => slot.isOccupied).length
   const blinking = slots.filter((slot) => slot.highlight === 'LOCATE')
@@ -97,7 +89,7 @@ function ShelfStripView({ shelf, now, onToggle, error }: ShelfStripViewProps) {
   const columns = `0.5rem repeat(${slots.length}, minmax(0, 1fr) 0.5rem)`
 
   return (
-    <section aria-label={t('shelf.region')} className="space-y-3 rounded-[var(--radius-ui)] border border-line bg-surface p-3 sm:p-4">
+    <section aria-label={t('shelf.region')} className="space-y-3 rounded-ui border border-line bg-surface p-3 sm:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div className="flex items-baseline gap-2.5">
           <h2 className="em text-lg">{t('shelf.title')}</h2>
@@ -132,7 +124,7 @@ function ShelfStripView({ shelf, now, onToggle, error }: ShelfStripViewProps) {
                   : t('shelf.blinkAria', { number: slot.slotNumber, title: slot.book?.title ?? t('shelf.free') })
               }
               title={slot.book?.title ?? t('shelf.free')}
-              className={`flex min-h-11 min-w-0 items-center justify-center gap-2.5 rounded-[var(--radius-ui)] border-2 p-1.5 text-left transition-colors md:justify-start md:p-2 ${border} ${
+              className={`flex min-h-11 min-w-0 items-center justify-center gap-2.5 rounded-ui border-2 p-1.5 text-left transition-colors md:justify-start md:p-2 ${border} ${
                 isLocate ? 'bg-locate-soft text-locate-ink' : slot.isOccupied ? 'bg-raised hover:bg-accent-soft' : 'hover:bg-raised'
               }`}
               style={{ gridColumn: index * 2 + 2, gridRow: 2 }}
@@ -179,7 +171,7 @@ function ShelfStripView({ shelf, now, onToggle, error }: ShelfStripViewProps) {
             <button
               type="button"
               onClick={() => blinking.forEach((slot) => onToggle(slot))}
-              className="h-9 rounded-[var(--radius-ui)] border border-line px-3 hover:bg-raised"
+              className="h-9 rounded-ui border border-line px-3 hover:bg-raised"
             >
               {t('shelf.turnOff')}
             </button>
@@ -191,11 +183,7 @@ function ShelfStripView({ shelf, now, onToggle, error }: ShelfStripViewProps) {
       {!shelf.device.online && (
         <p className="text-[13px] text-warn">{t('shelf.offlineNote')}</p>
       )}
-      {error != null && (
-        <p className="text-[13px] text-danger" role="alert">
-          {errorMessage(error, i18n)}
-        </p>
-      )}
+      <InlineError error={error} />
     </section>
   )
 }

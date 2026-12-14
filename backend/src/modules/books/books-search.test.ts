@@ -16,12 +16,7 @@ function titles(response: request.Response): string[] {
   return response.body.data.map((book: { title: string }) => book.title);
 }
 
-/**
- * Lists books with the given query string and expects HTTP 200.
- *
- * @param query - Query string without the leading `?`.
- * @returns The response.
- */
+/** `GET /api/books?<query>`, expecting 200. */
 function list(query: string): Promise<request.Response> {
   return request(app).get(`/api/books?${query}`).expect(200);
 }

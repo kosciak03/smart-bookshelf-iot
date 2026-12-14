@@ -34,12 +34,7 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-/**
- * Creates a free shelf slot directly in the database.
- *
- * @param slotNumber - Slot position (also used as the FSR channel offset).
- * @returns The created slot.
- */
+/** Inserts a free slot; FSR channel and LED range are derived from `slotNumber`. */
 function createSlot(slotNumber = 1) {
   return prisma.shelfSlot.create({
     data: { slotNumber, fsrChannel: slotNumber - 1, ledStartIdx: (slotNumber - 1) * 8, ledEndIdx: slotNumber * 8 - 1 },

@@ -13,15 +13,13 @@ import { RatingStars } from './RatingStars'
 /**
  * Renders a book with its cover, status, slot, progress, rating and the
  * "Find on shelf" action.
- *
- * @param props.book - Book to show.
  */
 export function BookCard({ book }: { book: Book }) {
   const { data: shelf } = useShelf()
   const blinking = book.slot !== null && findSlot(shelf?.slots, book.slot.id)?.highlight === 'LOCATE'
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[var(--radius-ui)] border border-line bg-surface">
+    <article className="flex flex-col overflow-hidden rounded-ui border border-line bg-surface">
       <Link to={`/books/${book.id}`} tabIndex={-1} aria-hidden="true" className="block border-b border-line">
         <BookCover title={book.title} author={book.author} coverUrl={book.coverUrl} className="w-full rounded-none" />
       </Link>

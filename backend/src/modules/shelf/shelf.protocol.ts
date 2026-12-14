@@ -5,14 +5,14 @@
  *
  * Topics (`<prefix>` = `MQTT_TOPIC_PREFIX`, `<n>` = shelf number):
  *
- * | Topic                         | Direction       | QoS | Retained | Payload              |
- * | ----------------------------- | --------------- | --- | -------- | -------------------- |
- * | `<prefix>/shelf/<n>/status`   | device → server | 1   | yes      | {@link DeviceStatus} (also the LWT) |
- * | `<prefix>/shelf/<n>/fsr`      | device → server | 1   | no       | {@link FsrReading}   |
- * | `<prefix>/shelf/<n>/rfid`     | device → server | 1   | no       | {@link RfidScan}     |
- * | `<prefix>/shelf/<n>/leds`     | server → device | 1   | yes      | {@link LedFrame}     |
+ * | Topic                       | Direction       | QoS | Retained | Payload                             |
+ * | --------------------------- | --------------- | --- | -------- | ----------------------------------- |
+ * | `<prefix>/shelf/<n>/status` | device → server | 1   | yes      | {@link DeviceStatus} (also the LWT) |
+ * | `<prefix>/shelf/<n>/fsr`    | device → server | 1   | no       | {@link FsrReading}                  |
+ * | `<prefix>/shelf/<n>/rfid`   | device → server | 1   | no       | {@link RfidScan}                    |
+ * | `<prefix>/shelf/<n>/leds`   | server → device | 1   | yes      | {@link LedFrame}                    |
  *
- * The device knows only hardware channels (FSR 0–4, LED indexes); the mapping
+ * The device only knows hardware channels (FSR 0-4, LED indexes). The mapping
  * to slots lives in the database, so re-wiring a slot needs no firmware change.
  */
 import { z } from "zod";
@@ -33,9 +33,7 @@ export function inboundTopicFilters(prefix: string): string[] {
 /**
  * Parses an inbound topic.
  *
- * @param prefix - Topic prefix.
- * @param topic - Received topic.
- * @returns Shelf number and message kind, or `null` for an unknown topic.
+ * @returns Shelf number and message kind, or `null` for any other topic.
  */
 export function parseInboundTopic(prefix: string, topic: string): { shelfNumber: number; kind: InboundKind } | null {
   const parts = topic.split("/");
@@ -123,12 +121,9 @@ export interface SlotLighting {
 }
 
 /**
- * Builds the LED frame of a shelf: LEDs belonging to a slot show the slot's
- * strongest highlight (or are off); every other LED is a white wall separator.
- *
- * @param ledCount - Number of LEDs on the strip.
- * @param slots - Slots of the shelf.
- * @returns The frame to publish.
+ * Builds the LED frame of a shelf. A slot's LEDs show its strongest highlight
+ * (or are off); every other LED is a white wall separator. Indexes past
+ * `ledCount` are ignored.
  */
 export function buildLedFrame(ledCount: number, slots: readonly SlotLighting[]): LedFrame {
   const pixels: LedPixel[] = Array.from({ length: ledCount }, () => ({ ...LED_STYLES.WALL }));

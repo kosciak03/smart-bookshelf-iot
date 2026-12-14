@@ -1,6 +1,6 @@
 /**
  * @packageDocumentation
- * Tests of the redesigned UI: live shelf strip (click a slot to make it blink),
+ * Tests of the shelf controls: live shelf strip (click a slot to make it blink),
  * "Find on shelf" with its countdown, the "I'm on page" progress input and the
  * Auto / Light / Dark theme switch.
  */

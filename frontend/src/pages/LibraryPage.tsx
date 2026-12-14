@@ -13,13 +13,12 @@ import { ShelfStrip } from '../components/ShelfStrip'
 import { useBookList } from '../hooks/useBooks'
 import { useLibraryFilters } from '../hooks/useLibraryFilters'
 import { useI18n } from '../i18n/core'
+import { BUTTON_PRIMARY } from '../lib/ui'
 
 /** Filter changes that reset every filter. */
 const CLEAR_FILTERS = { q: undefined, status: undefined, location: undefined, minRating: undefined, tag: undefined }
 
-/**
- * Renders the library page. Its state lives in the URL (see `useLibraryFilters`).
- */
+/** Library page. Its state lives in the URL (see `useLibraryFilters`). */
 export function LibraryPage() {
   const { t } = useI18n()
   const { params, update } = useLibraryFilters()
@@ -40,7 +39,7 @@ export function LibraryPage() {
         </div>
         <Link
           to="/books/new"
-          className="hidden h-11 items-center gap-2 rounded-[var(--radius-ui)] bg-accent px-4 font-medium text-on-accent hover:bg-accent-hover sm:inline-flex"
+          className={`${BUTTON_PRIMARY} max-sm:hidden`}
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           {t('library.addBook')}

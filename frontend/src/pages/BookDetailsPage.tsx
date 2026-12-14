@@ -4,9 +4,10 @@
  * on the left; title, author, details and description on the right. On phones
  * the cover sits next to the title and the controls follow below.
  */
-import { ArrowLeft, Pencil, Trash } from 'lucide-react'
+import { Pencil, Trash } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
+import { BackLink } from '../components/BackLink'
 import { BookCover } from '../components/BookCover'
 import { ProgressCard, RatingCard, ShelfCard, StatusControl } from '../components/BookControls'
 import { EmptyState, ErrorMessage, Spinner } from '../components/Feedback'
@@ -14,9 +15,7 @@ import { useBook, useDeleteBook } from '../hooks/useBooks'
 import { useI18n } from '../i18n/core'
 import { formatIsbn, STATUS_DOT_CLASSES } from '../lib/labels'
 
-/**
- * Renders the details of one book with reading controls, edit and delete.
- */
+/** Details of one book with reading controls, edit and delete. */
 export function BookDetailsPage() {
   const { t, formatDate } = useI18n()
   const { id = '' } = useParams()
@@ -52,14 +51,11 @@ export function BookDetailsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className="inline-flex h-10 items-center gap-1 text-muted hover:text-ink">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          {t('bookPage.library')}
-        </Link>
+        <BackLink to="/" label={t('bookPage.library')} />
         <div className="flex gap-2">
           <Link
             to={`/books/${book.id}/edit`}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-ui)] border border-line bg-surface px-3 hover:bg-raised"
+            className="inline-flex h-10 items-center gap-2 rounded-ui border border-line bg-surface px-3 hover:bg-raised"
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
             {t('bookPage.edit')}
@@ -68,7 +64,7 @@ export function BookDetailsPage() {
             type="button"
             onClick={handleDelete}
             disabled={remove.isPending}
-            className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-ui)] border border-line bg-surface px-3 text-danger hover:bg-danger-soft disabled:opacity-60"
+            className="inline-flex h-10 items-center gap-2 rounded-ui border border-line bg-surface px-3 text-danger hover:bg-danger-soft disabled:opacity-60"
           >
             <Trash className="h-4 w-4" aria-hidden="true" />
             {remove.isPending ? t('bookPage.deleting') : t('bookPage.delete')}
@@ -120,7 +116,7 @@ export function BookDetailsPage() {
                 <li key={tag}>
                   <Link
                     to={`/?tag=${encodeURIComponent(tag)}`}
-                    className="inline-flex h-8 items-center rounded-[var(--radius-ui)] border border-line px-2.5 text-[14px] hover:bg-raised"
+                    className="inline-flex h-8 items-center rounded-ui border border-line px-2.5 text-[14px] hover:bg-raised"
                   >
                     {tag}
                   </Link>

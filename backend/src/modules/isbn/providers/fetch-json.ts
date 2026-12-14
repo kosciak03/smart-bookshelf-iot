@@ -9,12 +9,10 @@ import { ProviderError, type MetadataSource } from "../metadata.types.js";
 const USER_AGENT = "SmartBookshelf/0.1 (engineering thesis prototype)";
 
 /**
- * Fetches a URL and parses the JSON body.
+ * GETs a URL and parses the JSON body.
  *
  * @param source - Provider name used in error messages.
- * @param url - URL to request.
- * @param timeoutMs - Abort the request after this many milliseconds.
- * @returns The parsed JSON value.
+ * @param timeoutMs - The request is aborted after this many milliseconds.
  * @throws {@link ProviderError} on network errors, timeouts, non-2xx responses or invalid JSON.
  */
 export async function fetchJson(source: MetadataSource, url: string, timeoutMs: number): Promise<unknown> {

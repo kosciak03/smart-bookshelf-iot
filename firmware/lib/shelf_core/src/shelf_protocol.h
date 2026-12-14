@@ -14,7 +14,7 @@ namespace shelf {
 /** @brief Highest number of LEDs a frame may drive. */
 constexpr size_t kMaxLeds = 64;
 
-/** @brief Blink half-period in ms: the colour is on for 500 ms, then off for 500 ms (same as the web app). */
+/** @brief Blink half-period in ms (500 on, 500 off), matching the web app. */
 constexpr uint32_t kBlinkHalfPeriodMs = 500;
 
 /** @brief Message kinds; the value is the last topic segment. */
@@ -75,9 +75,7 @@ struct Pixel {
   bool blink;
 };
 
-/**
- * @brief Complete state of the LED strip, as received on the `leds` topic.
- */
+/** @brief Complete state of the LED strip, as received on the `leds` topic. */
 struct LedFrame {
   /** @brief Number of valid entries in @ref pixels. */
   size_t count = 0;
@@ -91,7 +89,7 @@ struct LedFrame {
 /**
  * @brief Parses a `#RRGGBB` colour.
  *
- * @param text Colour text.
+ * @param text Colour text, e.g. `#0091EA`.
  * @param rgb Output colour as 0xRRGGBB.
  * @return `true` on success.
  */
@@ -119,7 +117,6 @@ bool parseLedFrame(const char* json, size_t length, size_t ledCount, LedFrame* f
  *
  * @param ledCount Number of LEDs.
  * @param wallRgb Colour of the wall LEDs.
- * @return The frame.
  */
 LedFrame defaultFrame(size_t ledCount, uint32_t wallRgb);
 

@@ -1,21 +1,17 @@
 /**
  * @packageDocumentation
- * Small presentational pieces of a book: status chip, slot chip, location
- * line and reading progress bar.
+ * Small presentational pieces of a book: status chip, slot chip and reading
+ * progress bar.
  */
-import type { Book, BookStatus, LocationStatus } from '../api/books'
+import type { BookStatus } from '../api/books'
 import { useI18n } from '../i18n/core'
 import { progressPercent, STATUS_DOT_CLASSES } from '../lib/labels'
 
-/**
- * Reading-status chip with a coloured dot.
- *
- * @param props.status - Reading status.
- */
+/** Reading-status chip with a coloured dot. */
 export function StatusBadge({ status }: { status: BookStatus }) {
   const { t } = useI18n()
   return (
-    <span className="inline-flex h-6 items-center gap-1.5 rounded-[var(--radius-ui)] border border-line px-2 text-[13px] text-ink">
+    <span className="inline-flex h-6 items-center gap-1.5 rounded-ui border border-line px-2 text-[13px] text-ink">
       <span className={`h-2 w-2 rounded-full ${STATUS_DOT_CLASSES[status]}`} aria-hidden="true" />
       {t(`status.${status}`)}
     </span>
@@ -25,14 +21,13 @@ export function StatusBadge({ status }: { status: BookStatus }) {
 /**
  * Chip with the shelf slot number (`S2`), blue while the slot blinks.
  *
- * @param props.slotNumber - Slot number.
  * @param props.blinking - Whether the slot's LED is blinking for "find".
  */
 export function SlotBadge({ slotNumber, blinking = false }: { slotNumber: number; blinking?: boolean }) {
   const { t } = useI18n()
   return (
     <span
-      className={`inline-flex h-6 items-center rounded-[var(--radius-ui)] px-2 text-[13px] font-medium ${
+      className={`inline-flex h-6 items-center rounded-ui px-2 text-[13px] font-medium ${
         blinking ? 'bg-locate text-white' : 'bg-accent-soft text-ink'
       }`}
       title={t('book.slotTitle', { number: slotNumber })}
@@ -42,34 +37,9 @@ export function SlotBadge({ slotNumber, blinking = false }: { slotNumber: number
   )
 }
 
-/** Dot colours of the location line. */
-const LOCATION_DOTS: Record<LocationStatus, string> = {
-  ON_SHELF: 'bg-status-read',
-  OFF_SHELF: 'bg-warn',
-  UNASSIGNED: 'bg-track',
-}
-
-/**
- * Shelf location with the slot number, if assigned.
- *
- * @param props.book - Book to describe.
- */
-export function LocationBadge({ book }: { book: Pick<Book, 'locationStatus' | 'slot'> }) {
-  const { t } = useI18n()
-  const slot = book.slot ? ` · ${t('shelf.slotShort', { number: book.slot.slotNumber })}` : ''
-  return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] text-muted">
-      <span className={`h-2 w-2 rounded-full ${LOCATION_DOTS[book.locationStatus]}`} aria-hidden="true" />
-      {t(`location.${book.locationStatus}`)}
-      {slot}
-    </span>
-  )
-}
-
 /**
  * Reading progress bar (`pagesRead / pageCount`).
  *
- * @param props.pagesRead - Pages read.
  * @param props.pageCount - Total pages, or `null` when unknown.
  * @param props.size - Bar thickness.
  */

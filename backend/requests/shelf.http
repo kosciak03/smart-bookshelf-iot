@@ -1,0 +1,75 @@
+# Smart Bookshelf API — shelf, statistics and assignments (VS Code "REST Client" extension).
+# Requires the stack to be running: docker compose up
+# The shelf can be driven without hardware: docker compose exec backend npm run simulator
+# Copy ids from the responses of GET /shelf and GET /books into the variables below.
+
+@baseUrl = http://localhost:3000/api
+@bookId = 00000000-0000-4000-8000-000000000000
+@slotId = 00000000-0000-4000-8000-000000000000
+
+# ---------------------------------------------------------------------------
+# Shelf state
+# ---------------------------------------------------------------------------
+
+### Shelf 1: device status, slots with their books, LED frame, pending RFID tag
+GET {{baseUrl}}/shelf
+
+### Event history (RFID scans, books placed and removed, highlights)
+GET {{baseUrl}}/shelf/events
+
+### Live change notifications (Server-Sent Events; the request stays open)
+GET {{baseUrl}}/shelf/stream
+
+# ---------------------------------------------------------------------------
+# LEDs
+# ---------------------------------------------------------------------------
+
+### "Find on shelf": blink the book's slot blue for 15 s (409 without a slot)
+POST {{baseUrl}}/books/{{bookId}}/locate
+
+### Blink a slot (also an empty one)
+POST {{baseUrl}}/shelf/slots/{{slotId}}/locate
+
+### Switch the blinking off early
+DELETE {{baseUrl}}/shelf/slots/{{slotId}}/locate
+
+### Switch off all highlights of the shelf
+POST {{baseUrl}}/shelf/highlights/clear
+
+# ---------------------------------------------------------------------------
+# Assignments
+# ---------------------------------------------------------------------------
+
+### Assign the book to a slot (409 SLOT_CONFLICT when another book has it)
+PUT {{baseUrl}}/books/{{bookId}}/slot
+Content-Type: application/json
+
+{ "slotId": "{{slotId}}" }
+
+### Take the book off the shelf plan
+PUT {{baseUrl}}/books/{{bookId}}/slot
+Content-Type: application/json
+
+{ "slotId": null }
+
+### Link an RFID sticker (separators and lower case are normalized; 409 RFID_CONFLICT when taken)
+PUT {{baseUrl}}/books/{{bookId}}/rfid
+Content-Type: application/json
+
+{ "uid": "04:de:ad:be:ef:00:02" }
+
+### Remove the sticker link
+PUT {{baseUrl}}/books/{{bookId}}/rfid
+Content-Type: application/json
+
+{ "uid": null }
+
+# ---------------------------------------------------------------------------
+# Statistics
+# ---------------------------------------------------------------------------
+
+### Reading statistics of the current year
+GET {{baseUrl}}/stats
+
+### Statistics of a given year
+GET {{baseUrl}}/stats?year=2025

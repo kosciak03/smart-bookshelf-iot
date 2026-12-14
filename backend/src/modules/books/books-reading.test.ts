@@ -11,12 +11,7 @@ import { prisma, resetDatabase } from "../../test/db.js";
 
 const app = createApp();
 
-/**
- * Creates a 300-page book through the API.
- *
- * @param body - Extra fields of the request body.
- * @returns The created book.
- */
+/** Creates a 300-page book through the API; `body` adds or overrides fields. */
 async function createBook(body: Record<string, unknown> = {}): Promise<Record<string, unknown> & { id: string }> {
   const response = await request(app)
     .post("/api/books")
@@ -25,13 +20,7 @@ async function createBook(body: Record<string, unknown> = {}): Promise<Record<st
   return response.body.data;
 }
 
-/**
- * Sends `PATCH /api/books/:id`.
- *
- * @param id - Book id.
- * @param body - Patch body.
- * @returns The response (status not checked).
- */
+/** Sends `PATCH /api/books/:id` without checking the status. */
 function patch(id: string, body: Record<string, unknown>): request.Test {
   return request(app).patch(`/api/books/${id}`).send(body);
 }
@@ -108,10 +97,10 @@ describe("reading progress through the API", () => {
 
 describe("reading-state CHECK constraints", () => {
   /**
-   * Runs a raw insert and returns the name of the violated constraint.
+   * Runs a raw insert and returns the database error message, which names the
+   * violated constraint.
    *
-   * @param values - SQL fragment with `status, pageCount, pagesRead, rating, finishedAt` values.
-   * @returns The error message of the database.
+   * @param values - `status, pageCount, pagesRead, rating, finishedAt` as an SQL fragment.
    */
   async function insertError(values: Prisma.Sql): Promise<string> {
     const error = await prisma

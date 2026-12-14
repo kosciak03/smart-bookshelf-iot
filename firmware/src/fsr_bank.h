@@ -18,9 +18,7 @@
  */
 using FsrChangeHandler = void (*)(uint8_t channel, bool occupied, uint16_t raw);
 
-/**
- * @brief All FSR channels of the shelf.
- */
+/** @brief All FSR channels of the shelf. */
 class FsrBank {
  public:
   /** @brief Creates the channels with the thresholds of `config.h`. */

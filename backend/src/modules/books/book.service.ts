@@ -42,14 +42,7 @@ const NULLABLE_SORT_FIELDS: ReadonlySet<BookSortField> = new Set(["rating", "pub
 /** Column sort fields (everything except the computed `relevance`). */
 type ColumnSortField = Exclude<BookSortField, "relevance">;
 
-/**
- * Builds the Prisma `orderBy` clause, with `id` as a tie-breaker so that
- * pagination is stable.
- *
- * @param sort - Field to sort by.
- * @param order - Sort direction.
- * @returns Prisma order-by list.
- */
+/** Prisma `orderBy` with `id` as a tie-breaker, so pages stay stable. */
 function buildOrderBy(sort: ColumnSortField, order: Prisma.SortOrder): Prisma.BookOrderByWithRelationInput[] {
   const primary: Prisma.BookOrderByWithRelationInput = NULLABLE_SORT_FIELDS.has(sort)
     ? { [sort]: { sort: order, nulls: "last" } }
@@ -57,13 +50,7 @@ function buildOrderBy(sort: ColumnSortField, order: Prisma.SortOrder): Prisma.Bo
   return [primary, { id: "asc" }];
 }
 
-/**
- * Builds the Prisma filter from the structured query parameters (everything
- * except the `q` text search).
- *
- * @param query - Validated list query.
- * @returns Prisma `where` clause.
- */
+/** Prisma `where` for the structured filters (everything except the `q` search). */
 export function buildBookFilter(query: ListBooksQuery): Prisma.BookWhereInput {
   const conditions: Prisma.BookWhereInput[] = [];
   if (query.status !== undefined) conditions.push({ status: { in: query.status } });
@@ -73,29 +60,17 @@ export function buildBookFilter(query: ListBooksQuery): Prisma.BookWhereInput {
   return { AND: conditions };
 }
 
-/**
- * Builds pagination metadata.
- *
- * @param page - Current page (1-based).
- * @param pageSize - Items per page.
- * @param total - Number of items matching the query.
- * @returns Pagination metadata.
- */
+/** Pagination metadata for a 1-based `page`. */
 function pageMeta(page: number, pageSize: number, total: number): PageMeta {
   return { page, pageSize, total, totalPages: Math.ceil(total / pageSize) };
 }
 
 /**
- * Returns one page of books matching the filters, the optional text search
- * (`q`) and the requested sort order.
+ * Returns one page of books for the given filters, search phrase and sort.
  *
- * With `sort=relevance` the matching ids are ranked by their search score
- * (ties broken by title); the catalogue of a single user is small, so ranking
- * the matching ids in memory is cheap. Other sort fields are handled by the
- * database.
- *
- * @param query - Validated pagination, filter, search and sorting options.
- * @returns Books of the requested page and pagination metadata.
+ * `sort=relevance` ranks the matching ids by search score in memory (ties by
+ * title). That is cheap because a single user's catalogue is small; every
+ * other sort is done by the database.
  */
 export async function listBooks(query: ListBooksQuery): Promise<BookPage> {
   const { page, pageSize, sort, order } = query;
@@ -140,8 +115,6 @@ export async function listBooks(query: ListBooksQuery): Promise<BookPage> {
 /**
  * Finds a book by id.
  *
- * @param id - Book UUID.
- * @returns The book.
  * @throws {@link NotFoundError} when no book has this id.
  */
 export async function getBook(id: string): Promise<BookDto> {
@@ -150,24 +123,13 @@ export async function getBook(id: string): Promise<BookDto> {
   return book;
 }
 
-/**
- * Picks the reading fields of a validated input (missing fields stay missing).
- *
- * @param input - Create or update input.
- * @returns The reading part of the input.
- */
+/** Picks the reading fields of an input; missing fields stay `undefined`. */
 function readingPatch(input: CreateBookInput | UpdateBookInput): ReadingPatch {
   const { status, pageCount, pagesRead, rating, startedAt, finishedAt } = input;
   return { status, pageCount, pagesRead, rating, startedAt, finishedAt };
 }
 
-/**
- * Converts reading-rule violations into an HTTP 400 error.
- *
- * @param message - Error message.
- * @param issues - Rule violations.
- * @returns The error to throw.
- */
+/** Wraps reading-rule violations in a 400 error with `body.<field>` paths. */
 function readingRulesError(message: string, issues: ReadingIssue[]): ValidationError {
   return new ValidationError(
     message,
@@ -176,11 +138,9 @@ function readingRulesError(message: string, issues: ReadingIssue[]): ValidationE
 }
 
 /**
- * Applies the reading rules (see `book-rules.ts`) to the data of a new book.
+ * Applies the reading rules (`book-rules.ts`) to a new book.
  *
- * @param input - Validated book data.
- * @param now - Current time.
- * @returns The data with derived reading fields (status, pagesRead, ...).
+ * @returns The input with derived reading fields (status, pagesRead, ...).
  * @throws {@link ValidationError} when the reading fields are inconsistent.
  */
 export function resolveNewBook<T extends CreateBookInput>(input: T, now: Date = new Date()): T & ReadingState {
@@ -190,11 +150,9 @@ export function resolveNewBook<T extends CreateBookInput>(input: T, now: Date = 
 }
 
 /**
- * Creates a book. A duplicate ISBN is reported by the database (P2002) and
- * mapped to HTTP 409 by the error handler.
+ * Creates a book. A duplicate ISBN surfaces as Prisma P2002, which the error
+ * handler maps to 409.
  *
- * @param input - Validated book data.
- * @returns The created book.
  * @throws {@link ValidationError} when the reading fields are inconsistent.
  */
 export async function createBook(input: CreateBookInput): Promise<BookDto> {
@@ -202,13 +160,10 @@ export async function createBook(input: CreateBookInput): Promise<BookDto> {
 }
 
 /**
- * Partially updates a book. The reading rules are applied to the merged state
- * (stored values + patch): e.g. progress changes the status, a status change
- * records reading dates, and lowering `pageCount` below `pagesRead` fails.
+ * Partially updates a book. The reading rules see the merged state (stored
+ * values plus patch), so e.g. lowering `pageCount` below the stored
+ * `pagesRead` fails.
  *
- * @param id - Book UUID.
- * @param patch - Validated fields to change.
- * @returns The updated book.
  * @throws {@link NotFoundError} when no book has this id.
  * @throws {@link ValidationError} when the merged state is inconsistent.
  */
@@ -220,10 +175,9 @@ export async function updateBook(id: string, patch: UpdateBookInput): Promise<Bo
 }
 
 /**
- * Deletes a book. Its shelf slot becomes free and its shelf events are kept
- * (their `bookId` is set to `null` by the database).
+ * Deletes a book. Its slot becomes free; its shelf events stay, with `bookId`
+ * set to `null` by the foreign key.
  *
- * @param id - Book UUID.
  * @throws {@link NotFoundError} when no book has this id.
  */
 export async function deleteBook(id: string): Promise<void> {

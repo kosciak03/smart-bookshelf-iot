@@ -19,12 +19,7 @@ import { SORT_FIELDS } from '../lib/labels'
 /** Books per page in the library grid. */
 export const LIBRARY_PAGE_SIZE = 24
 
-/**
- * Parses a comma-separated list, keeping only allowed values.
- *
- * @param raw - Raw parameter value.
- * @param allowed - Allowed values.
- */
+/** Parses a comma-separated list, keeping only allowed values. */
 function parseList<T extends string>(raw: string | null, allowed: readonly T[]): T[] | undefined {
   const items = (raw ?? '').split(',').filter((item): item is T => (allowed as readonly string[]).includes(item))
   return items.length > 0 ? items : undefined
@@ -34,7 +29,6 @@ function parseList<T extends string>(raw: string | null, allowed: readonly T[]):
  * Converts URL search parameters into API list parameters. Invalid values
  * (e.g. edited by hand) are ignored instead of causing an API error.
  *
- * @param search - URL search parameters.
  * @returns Parameters for `GET /api/books`.
  */
 export function parseLibraryParams(search: URLSearchParams): ListBooksParams {

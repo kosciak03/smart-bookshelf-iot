@@ -13,6 +13,7 @@
 import { ConflictError, ValidationError } from "../../lib/http-errors.js";
 import { prisma } from "../../lib/prisma.js";
 import { parseRequest } from "../../lib/validate.js";
+import { assertSlotAvailable } from "../shelf/slot-availability.js";
 import type { MetadataSource } from "../isbn/metadata.types.js";
 import { isbnLookupService } from "../isbn/isbn.service.js";
 import { createBookSchema, type ImportBookInput } from "./book.schemas.js";
@@ -25,23 +26,6 @@ export interface ImportBookResult {
   source: MetadataSource;
   /** Whether the metadata was served from the cache. */
   cached: boolean;
-}
-
-/**
- * Ensures the slot exists and is free.
- *
- * @param slotId - Slot UUID.
- * @throws {@link ValidationError} (400) when the slot does not exist.
- * @throws {@link ConflictError} (409) when another book occupies the slot.
- */
-async function assertSlotAvailable(slotId: string): Promise<void> {
-  const slot = await prisma.shelfSlot.findUnique({ where: { id: slotId }, include: { book: { select: { id: true } } } });
-  if (slot === null) {
-    throw new ValidationError("Invalid request body", [{ path: "body.slotId", message: `Shelf slot '${slotId}' does not exist` }]);
-  }
-  if (slot.book !== null) {
-    throw new ConflictError("SLOT_CONFLICT", `Shelf slot ${slot.slotNumber} is already assigned to another book`);
-  }
 }
 
 /**

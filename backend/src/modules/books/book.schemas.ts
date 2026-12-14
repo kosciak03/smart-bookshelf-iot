@@ -1,10 +1,9 @@
 /**
  * @packageDocumentation
- * Zod schemas (and inferred TypeScript types) for the `/api/books` endpoints.
+ * Zod schemas and inferred types for `/api/books`.
  *
- * Shelf-related fields (`rfidUid`, `slotId`, `locationStatus`) are read-only
- * here: they are managed by the shelf/device module, so strict objects reject
- * them with HTTP 400.
+ * `rfidUid`, `slotId` and `locationStatus` belong to the shelf module; the
+ * strict objects here reject them with 400.
  */
 import { BookStatus, LocationStatus } from "@prisma/client";
 import { z } from "zod";
@@ -25,11 +24,13 @@ const dateSchema = z
   .union([z.iso.datetime({ offset: true }), z.iso.date()])
   .transform((value) => new Date(value));
 
+/** Lower-cases and de-duplicates tags (book body and `tag` filter). */
+function normalizeTags(tags: readonly string[]): string[] {
+  return [...new Set(tags.map((tag) => tag.toLowerCase()))];
+}
+
 /** Tags: trimmed, lower-cased and de-duplicated. */
-const tagsSchema = z
-  .array(z.string().trim().min(1).max(50))
-  .max(20)
-  .transform((tags) => [...new Set(tags.map((tag) => tag.toLowerCase()))]);
+const tagsSchema = z.array(z.string().trim().min(1).max(50)).max(20).transform(normalizeTags);
 
 /** Field definitions shared by the create and update schemas. */
 const bookFields = {
@@ -58,10 +59,10 @@ export interface BookInvariantFields {
 }
 
 /**
- * Checks rules spanning several fields (mirrors the database CHECK constraints).
+ * Cross-field checks mirroring the database CHECK constraints. Missing values
+ * are skipped.
  *
- * @param book - Field values to check (missing values are skipped).
- * @returns Issues as `[path, message]` pairs; empty when the data is consistent.
+ * @returns `[path, message]` pairs; empty when consistent.
  */
 export function bookInvariantIssues(book: BookInvariantFields): Array<[field: string, message: string]> {
   const issues: Array<[string, string]> = [];
@@ -104,11 +105,9 @@ export const createBookSchema = z
   });
 
 /**
- * Body of `POST /api/books/import`: a required ISBN plus optional overrides of
- * any field fetched from the metadata source, and an optional shelf slot.
- *
- * The overrides are only format-checked here; the merged book (fetched data +
- * overrides) is validated again with {@link createBookSchema}.
+ * Body of `POST /api/books/import`: the ISBN, optional overrides of fetched
+ * fields and an optional slot. Overrides are only format-checked here; the
+ * merged book is validated again with {@link createBookSchema}.
  */
 export const importBookSchema = z.strictObject({
   isbn: isbnSchema,
@@ -165,13 +164,10 @@ export const SEARCH_QUERY_MAX_LENGTH = 200;
 export const SEARCH_MAX_TERMS = 10;
 
 /**
- * Turns a multi-value query parameter into a list. Accepts both a
- * comma-separated value (`status=READ,READING`) and a repeated key
- * (`status=READ&status=READING`); empty items are dropped and an empty list
- * becomes `undefined` (no filter).
- *
- * @param value - Raw query value (`string`, `string[]` or `undefined`).
- * @returns Trimmed items, `undefined`, or the input unchanged when it is of another type.
+ * Turns a multi-value query parameter into a list. Accepts `status=READ,READING`
+ * as well as `status=READ&status=READING`; empty items are dropped and an
+ * empty list becomes `undefined` (no filter). Non-string input is returned
+ * unchanged so the schema reports it.
  */
 function splitListParam(value: unknown): unknown {
   if (value === undefined) return undefined;
@@ -181,12 +177,7 @@ function splitListParam(value: unknown): unknown {
   return items.length > 0 ? items : undefined;
 }
 
-/**
- * Multi-value query parameter restricted to the given enum values.
- *
- * @param values - Allowed values.
- * @returns Schema producing a de-duplicated list or `undefined`.
- */
+/** Multi-value enum query parameter; yields a de-duplicated list or `undefined`. */
 function enumListParam<const T extends readonly [string, ...string[]]>(values: T) {
   return z.preprocess(
     splitListParam,
@@ -222,7 +213,7 @@ export const listBooksQuerySchema = z
       z
         .array(z.string().max(50))
         .max(20)
-        .transform((tags) => [...new Set(tags.map((tag) => tag.toLowerCase()))])
+        .transform(normalizeTags)
         .optional(),
     ),
     /** Defaults to `relevance` when `q` is given, otherwise `createdAt`. */

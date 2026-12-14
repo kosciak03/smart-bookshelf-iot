@@ -6,8 +6,8 @@
     <meta name="color-scheme" content="light dark" />
     <title>Smart Bookshelf</title>
     <script>
-      // Apply the saved colour theme and language before the first paint (no light
-      // flash in dark mode). Keep in sync with src/lib/theme.ts and src/i18n/core.tsx.
+      // Runs before the first paint so dark mode never flashes light.
+      // Keep in sync with src/lib/theme.ts and src/i18n/core.tsx.
       (function () {
         try {
           var pref = localStorage.getItem('sb-theme') || 'system';
