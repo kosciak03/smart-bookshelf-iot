@@ -11,7 +11,7 @@
 #include <stdint.h>
 
 /** @brief Firmware version reported in the `status` message. */
-#define FIRMWARE_VERSION "1.1.0"
+#define FIRMWARE_VERSION "1.1.1"
 
 namespace config {
 

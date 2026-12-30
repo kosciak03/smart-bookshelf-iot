@@ -26,6 +26,16 @@ input[type=checkbox]{width:auto;min-height:0;margin-right:8px}button{width:100%;
 .err{background:#fde2e1;padding:10px;border-radius:6px}.hint{font-size:.8em;color:#666}</style></head><body><main>
 <h1>Smart Bookshelf setup</h1>)HTML";
 
+/**
+ * @brief URLs phones and laptops request to detect a captive portal (Android, Apple, Windows, Firefox).
+ *
+ * They get the redirect to the form like any unknown URL, but registering
+ * them keeps the web server from logging each one as an error.
+ */
+const char* const kProbePaths[] = {"/generate_204", "/gen_204",       "/hotspot-detect.html", "/library/test/success.html",
+                                   "/connecttest.txt", "/ncsi.txt",   "/redirect",            "/canonical.html",
+                                   "/success.txt"};
+
 /** @brief End of the page. */
 const char kPageTail[] PROGMEM = "</main></body></html>";
 
@@ -104,6 +114,8 @@ void SetupPortal::begin(const shelf::NetworkSettings& current, bool closeWhenIdl
   dns_.start(53, "*", kApAddress);
   server_.on("/", HTTP_GET, [this] { handleForm(); });
   server_.on("/save", HTTP_POST, [this] { handleSave(); });
+  for (const char* path : kProbePaths) server_.on(path, [this] { handleRedirect(); });
+  server_.on("/favicon.ico", [this] { server_.send(204); });
   server_.onNotFound([this] { handleRedirect(); });
   server_.begin();
 
@@ -208,6 +220,8 @@ void SetupPortal::sendForm(const shelf::NetworkSettings& form, const char* error
     html += "</p>";
   }
 
+  html += "<p class=\"hint\">Turn off mobile data on the phone until the settings are saved: this network has no "
+          "internet, so the phone may otherwise send the form over mobile data and the page keeps loading.</p>";
   html += "<form method=\"post\" action=\"/save\"><fieldset><legend>Wi-Fi</legend>";
   appendInput(html, "Network name (2.4 GHz)", "ssid", form.wifiSsid, "list=\"networks\" maxlength=\"32\" required autocapitalize=\"off\"");
   html += "<datalist id=\"networks\">";

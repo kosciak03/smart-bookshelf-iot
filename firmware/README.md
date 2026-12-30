@@ -46,6 +46,15 @@ Requirements: [PlatformIO](https://platformio.org/) (VS Code extension or `pip i
    pio device monitor
    ```
 
+   If the upload stops with `Wrong boot mode detected` or keeps printing
+   `Connecting....`, the module does not enter the download mode by itself
+   (common on cheaper DevKitC clones). Hold **BOOT** while `Connecting...` is
+   shown, tap **EN** once if it still does not start, and release BOOT when
+   `Writing at 0x...` appears. Later updates can go over Wi-Fi (see OTA below).
+
+   If `pio` is not recognised in PowerShell, add it to the path of the
+   current session: `$env:Path += ";$env:USERPROFILE\.platformio\penv\Scripts"`.
+
 On power-up every LED lights white in turn, then the whole strip shows red,
 green and blue. This checks the strip wiring and the colour order without
 the network.
@@ -58,8 +67,11 @@ updates.
 
 1. Power the shelf. Without saved settings the wall LEDs blink blue and the
    shelf opens its own Wi-Fi network **`SmartShelf-1`**.
-2. Join it from the phone with the device password (default `smartshelf`).
-   The settings page usually opens by itself; if not, open `http://192.168.4.1`.
+2. Turn off mobile data on the phone, then join the network with the device
+   password (default `smartshelf`) and confirm staying connected without
+   internet. The settings page usually opens by itself; if not, open
+   `http://192.168.4.1`. With mobile data on, the phone may send the form over
+   the mobile network and the page keeps loading after *Save*.
 3. Pick the home network from the list (2.4 GHz only), type its password,
    the IP address of the computer running `docker compose` and port `1883`.
    Set a new device password.
@@ -92,6 +104,14 @@ by the device password and the LED strip shows the progress.
 $env:SHELF_DEVICE_PASSWORD = "your-device-password"
 pio run -e esp32dev_ota -t upload
 ```
+
+A wrong password ends with `Authentication Failed` and the running firmware
+stays untouched. On the first upload Windows may ask to allow Python through
+the firewall: allow it on private networks, because the shelf connects back
+to the PC to fetch the image.
+
+The upload tool prints its options, including the password, in the
+`[DEBUG]: Options` line, so do not share upload logs publicly.
 
 The shelf is found as `smartshelf-1.local` (mDNS). If the PC cannot resolve
 that name, use the IP address from the `status` command:
